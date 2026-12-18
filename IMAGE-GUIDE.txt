@@ -1,0 +1,26 @@
+IMPACTRA HOMEPAGE — IMAGE GUIDE
+
+Upload your own images into: assets/images/
+
+Required image filenames:
+- logo.png              Your official logo. Used in header and footer.
+- hero1.jpg             Main homepage hero image.
+- rent-relief.jpg       Rent Relief service card.
+- anonymous-aid.jpg     Anonymous Aid service card.
+- scholarship.jpg       Scholarship service card.
+- workline.jpg          Workline service card.
+- food-rewards.jpg      Food & Rewards service card.
+- gifts.jpg             Gifts & Rewards service card.
+- visibility-boost.jpg  Visibility Boost service card.
+- community-tasks.jpg   Community Tasks service card.
+- community.jpg         Homepage community/mission image.
+
+Recommended formats: JPG or WebP for photos; transparent PNG for logo.
+Recommended dimensions:
+- logo.png: transparent background, roughly 600 x 600 px.
+- hero1.jpg: landscape, roughly 1400 x 1200 px.
+- service card images: landscape, roughly 900 x 650 px.
+- community.jpg: landscape, roughly 1200 x 900 px.
+
+If an image is not uploaded yet, the page shows a styled placeholder with the filename.
+Do not rename the files unless you also update the matching filename in index.php.
