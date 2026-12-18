@@ -256,15 +256,13 @@ h1,h2,h3,h4,.btn,.desktop-nav,.mobile-nav{font-family:'DM Sans',sans-serif}
 @media(prefers-reduced-motion:reduce){.loader-logo{animation:none}}
 
 
-/* Real feature flyer image handlers — upload feature1.jpg through feature6.jpg to repository root */
-.programme-card{padding-top:18px;min-height:440px}
-.feature-image{width:100%;height:190px;aspect-ratio:16/10;display:block;position:relative;overflow:hidden;border-radius:14px;margin:0 0 18px;background:#e9ddc5;border:1px solid #e4d4b5}
-.feature-image img{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:cover;z-index:2}
-.programme-card .card-no{display:block;margin-bottom:7px}
-.programme-card h3{margin-top:8px}
-.programme-card p{max-width:none}
-.programme-card>a{bottom:18px}
-@media(max-width:800px){.programme-card{min-height:420px}.feature-image{height:170px}}
+
+/* Programme flyer image upload slots */
+.programme-card{padding:0!important;min-height:0!important}
+.programme-image{height:280px!important;min-height:220px;display:block!important;position:relative;overflow:hidden;background:#f1dfb8!important;border-radius:0!important}
+.programme-image img{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;object-fit:cover!important;display:block!important;z-index:2!important}
+.programme-content{padding:24px 25px 30px}
+@media(max-width:800px){.programme-image{height:260px!important}.programme-content{padding:22px 20px 28px}}
 
 </style>
 </head>
@@ -316,28 +314,22 @@ h1,h2,h3,h4,.btn,.desktop-nav,.mobile-nav{font-family:'DM Sans',sans-serif}
 
     <section class="programmes section-space" id="programmes"><div class="section-shell"><div class="section-heading"><div><h2>Designed around<br><span>real human needs.</span></h2></div><p>Explore the areas where Impactra aims to make a meaningful difference. Each programme has its own purpose and pathway.</p></div>
       <div class="programme-grid">
-        <article class="programme-card cream-card reveal"><div class="feature-image image-handler"><img src="feature1.jpg" alt="Impactra Anonymous Aid programme flyer"></div>
-          <div class="programme-image image-handler"><img src="program1.jpg" alt="Humanitarian Aid campaign"></div>
+        <article class="programme-card cream-card reveal"><div class="programme-image image-handler"><img src="feature1.jpg" alt="Impactra Anonymous Aid programme flyer"></div>
           <div class="programme-content"><h3>Humanitarian Aid</h3><h4>Support when it matters.</h4><p>Connecting individuals and families with information on essential support, relief initiatives and community assistance.</p><a href="about.html#humanitarian">Explore programme </a></div>
         </article>
-        <article class="programme-card yellow-card reveal"><div class="feature-image image-handler"><img src="feature2.jpg" alt="Impactra Rent Relief programme flyer"></div>
-          <div class="programme-image image-handler"><img src="program2.jpg" alt="Child Support campaign"></div>
+        <article class="programme-card yellow-card reveal"><div class="programme-image image-handler"><img src="feature2.jpg" alt="Impactra Rent Relief programme flyer"></div>
           <div class="programme-content"><h3>Child Support</h3><h4>A brighter start for every child.</h4><p>Championing child wellbeing, learning, protection and stronger family support systems.</p><a href="about.html#child-support">Explore programme </a></div>
         </article>
-        <article class="programme-card red-card reveal"><div class="feature-image image-handler"><img src="feature3.jpg" alt="Impactra Restaurant programme flyer"></div>
-          <div class="programme-image image-handler"><img src="program3.jpg" alt="Women Empowerment campaign"></div>
+        <article class="programme-card red-card reveal"><div class="programme-image image-handler"><img src="feature3.jpg" alt="Impactra Restaurant programme flyer"></div>
           <div class="programme-content"><h3>Women Empowerment</h3><h4>Unlocking potential.</h4><p>Creating visibility for skills, resources and opportunities that help women build a stronger future.</p><a href="about.html#women">Explore programme </a></div>
         </article>
-        <article class="programme-card green-card reveal"><div class="feature-image image-handler"><img src="feature4.jpg" alt="Impactra Task Indirect programme flyer"></div>
-          <div class="programme-image image-handler"><img src="program4.jpg" alt="Youth Development campaign"></div>
+        <article class="programme-card green-card reveal"><div class="programme-image image-handler"><img src="feature4.jpg" alt="Impactra Task Indirect programme flyer"></div>
           <div class="programme-content"><h3>Youth Development</h3><h4>Building tomorrow, together.</h4><p>Encouraging young people to grow through learning, confidence, mentorship and practical opportunities.</p><a href="about.html#youth">Explore programme </a></div>
         </article>
-        <article class="programme-card navy-card reveal"><div class="feature-image image-handler"><img src="feature5.jpg" alt="Impactra Community Support programme flyer"></div>
-          <div class="programme-image image-handler"><img src="program5.jpg" alt="Health & Wellness campaign"></div>
+        <article class="programme-card navy-card reveal"><div class="programme-image image-handler"><img src="feature5.jpg" alt="Impactra Community Support programme flyer"></div>
           <div class="programme-content"><h3>Health & Wellness</h3><h4>Healthy people. Stronger communities.</h4><p>Promoting wellbeing awareness and helping communities discover relevant health and support pathways.</p><a href="about.html#health">Explore programme </a></div>
         </article>
-        <article class="programme-card white-card reveal"><div class="feature-image image-handler"><img src="feature6.jpg" alt="Impactra Scholarship programme flyer"></div>
-          <div class="programme-image image-handler"><img src="program6.jpg" alt="Work & Opportunity campaign"></div>
+        <article class="programme-card white-card reveal"><div class="programme-image image-handler"><img src="feature6.jpg" alt="Impactra Scholarship programme flyer"></div>
           <div class="programme-content"><h3>Work & Opportunity</h3><h4>Make room for what’s next.</h4><p>Connecting people with information about skills development, work readiness and emerging opportunities.</p><a href="about.html#opportunities">Explore programme </a></div>
         </article>
       </div>
