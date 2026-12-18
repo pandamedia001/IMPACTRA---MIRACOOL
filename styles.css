@@ -193,3 +193,58 @@
  .impact-stats-feature .stat-tile span{font-size:9px;letter-spacing:.055em;margin-top:9px}
  .impact-stats-feature .stats-disclaimer{font-size:9px;padding:0 8px}
 }
+
+/* HEADER CORRECTION: keep the logo on the left; place Get Started before the menu. */
+@media(max-width:800px){
+  .header{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:8px;
+  }
+  .brand-stack{min-width:0;flex:0 1 auto;}
+  .logo-link.logo-handler{width:145px;max-width:100%;}
+  .header-actions{
+    display:flex;
+    align-items:center;
+    justify-content:flex-end;
+    gap:8px;
+    flex:0 0 auto;
+    margin-left:auto;
+  }
+  .header-actions>.btn{
+    display:inline-flex;
+    min-height:39px;
+    padding:0 12px;
+    gap:8px;
+    border-radius:11px;
+    font-size:9px;
+    white-space:nowrap;
+  }
+  .menu-button{
+    display:flex;
+    flex:0 0 40px;
+    width:40px;
+    height:40px;
+  }
+}
+@media(max-width:430px){
+  .header{padding-left:4%;padding-right:4%;}
+  .brand-stack{min-width:0;}
+  .logo-link.logo-handler{width:126px;height:38px;}
+  .site-logo{max-width:122px;max-height:34px;}
+  .brand-tagline{font-size:5.8px;letter-spacing:.09em;}
+  .header-actions{gap:6px;}
+  .header-actions>.btn{min-height:37px;padding:0 9px;font-size:8px;gap:6px;}
+  .menu-button{width:38px;height:38px;flex-basis:38px;}
+}
+@media(max-width:350px){
+  .logo-link.logo-handler{width:112px;}
+  .site-logo{max-width:108px;}
+  .brand-tagline{font-size:5.2px;}
+  .header-actions>.btn{padding:0 7px;font-size:7.5px;}
+}
+@media(max-width:800px){
+  .desktop-nav{display:none;}
+  .mobile-nav{display:flex;}
+}
