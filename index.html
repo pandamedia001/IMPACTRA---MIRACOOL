@@ -212,16 +212,24 @@ html{scroll-behavior:smooth;scroll-padding-top:90px}body{overflow-x:hidden}body:
 .hero-photo-small{display:none!important}
 .image-handler img{z-index:2}
 .image-guide{z-index:1}
+
+/* Impactra branded loading screen */
+.site-loader{gap:0;background:#fbf1dc}
+.loader-mark{display:none}
+.loader-logo{display:block;width:min(190px,52vw);max-height:100px;object-fit:contain;animation:impactraLogoPulse 1.35s ease-in-out infinite}
+@keyframes impactraLogoPulse{0%,100%{transform:scale(.94);opacity:.72}50%{transform:scale(1.04);opacity:1}}
+@media(prefers-reduced-motion:reduce){.loader-logo{animation:none}}
+
 </style>
 </head>
 <body>
-  <div class="site-loader" id="siteLoader"><div class="loader-mark"></div><span>IMPACTRA</span></div>
+  <div class="site-loader" id="siteLoader" aria-label="Loading Impactra"><img class="loader-logo" src="assets/logo.png" alt="Impactra"></div>
   <header class="header" id="top">
     <div class="brand-stack"><a class="logo-link logo-handler" href="index.html" aria-label="Impactra home"><img class="site-logo" src="assets/logo.png" alt="Impactra logo"><span class="logo-guide"><b>＋</b> logo.png</span></a><div class="brand-tagline"><i></i> PEOPLE <b>•</b> PURPOSE <b>•</b> PROGRESS</div></div>
     <nav class="desktop-nav" aria-label="Main navigation"><a href="about.html">About</a><a href="#programmes">Programmes</a><a href="#earnings">Earn & rewards</a><a href="#how">How it works</a><a href="#stories">Stories</a><a href="#faq">FAQs</a></nav>
     <div class="header-actions"><a class="btn btn-navy" href="signup.html">Get started </a><button class="menu-button" id="menuButton" aria-label="Open navigation" aria-expanded="false"><span></span><span></span><span></span></button></div>
   </header>
-  <nav class="mobile-nav" id="mobileNav" aria-hidden="true"><a href="about.html">About Impactra</a><a href="#programmes">Programmes</a><a href="#earnings">Earn & rewards</a><a href="#how">How it works</a><a href="#stories">Stories</a><a href="#faq">FAQs</a><a href="contact.html">Contact</a><a href="privacy.html">Privacy policy</a><a href="refund.html">Refund policy</a></nav>
+  <nav class="mobile-nav" id="mobileNav" aria-hidden="true"><a href="about.html">About</a><a href="contact.html">Contact Us</a><a href="privacy.html">Privacy Policy</a><a href="refund.html">Refund Policy</a></nav>
 
   <main>
     <section class="hero section-shell">
