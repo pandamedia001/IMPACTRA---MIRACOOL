@@ -211,7 +211,17 @@ const plansSection=$("plans");
 const syncTopbarMode=()=>document.body.classList.toggle("plan-view",plansSection.classList.contains("active"));
 new MutationObserver(syncTopbarMode).observe(plansSection,{attributes:true,attributeFilter:["class"]});
 syncTopbarMode();
-function returnToSignup(){plansSection.classList.remove("active");$("authCard").style.display="";syncTopbarMode();window.scrollTo({top:0,behavior:"smooth"});}
+function returnToSignup(){
+  plansSection.classList.remove("active");
+  const authCard=$("authCard");
+  authCard.style.display="";
+  authCard.style.opacity="1";
+  authCard.style.transform="none";
+  authCard.style.visibility="visible";
+  setTab("signup");
+  syncTopbarMode();
+  requestAnimationFrame(()=>window.scrollTo({top:0,behavior:"smooth"}));
+}
 $("topBackToSignup").addEventListener("click",returnToSignup);
 const signupTab=$("signupTab"),signinTab=$("signinTab"),signupPanel=$("signupPanel"),signinPanel=$("signinPanel");
 function setTab(which){const up=which==="signup";signupTab.classList.toggle("active",up);signinTab.classList.toggle("active",!up);signupPanel.classList.toggle("active",up);signinPanel.classList.toggle("active",!up);$("signupMessage").textContent="";$("signinMessage").textContent="";}
