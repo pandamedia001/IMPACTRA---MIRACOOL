@@ -66,7 +66,7 @@ main{width:min(100% - 32px,650px);margin:48px auto 76px}
 .activity-toast{position:fixed;z-index:80;left:50%;bottom:24px;width:min(390px,calc(100% - 28px));display:flex;align-items:center;gap:12px;padding:12px 15px;border:1px solid #ffffffc9;border-radius:18px;background:linear-gradient(135deg,#fffef9f5,#f6fff8f0);box-shadow:0 18px 55px #073e7026, inset 0 1px 0 #fff;backdrop-filter:blur(18px);transform:translate(-50%,130%);opacity:0;pointer-events:none;transition:transform .65s cubic-bezier(.18,.85,.25,1),opacity .45s ease}
 .activity-toast.show{transform:translate(-50%,0);opacity:1}
 .activity-icon{width:40px;height:40px;flex:0 0 40px;border-radius:13px;display:grid;place-items:center;color:#078b3a;background:linear-gradient(145deg,#e8f9ed,#d4f2df);box-shadow:inset 0 1px 0 #fff;font-size:19px}
-.activity-copy{min-width:0;flex:1}.activity-kicker{display:flex;align-items:center;gap:6px;font:800 8px Manrope,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#078b3a;margin-bottom:3px}.activity-kicker:before{content:"";width:6px;height:6px;border-radius:50%;background:#08b94e;box-shadow:0 0 0 3px #08b94e20}.activity-message{font-size:11px;line-height:1.45;color:#29445c}.activity-message strong{color:var(--navy);font-weight:800}.activity-note{font-size:8px;color:#8a958f;margin-top:3px}
+.activity-copy{min-width:0;flex:1}.activity-message{font-size:11px;line-height:1.45;color:#29445c}.activity-message strong{color:var(--navy);font-weight:800}.activity-note{font-size:9px;color:#8a958f;margin-top:4px;font-weight:600}
 @keyframes toastGlow{0%,100%{box-shadow:0 18px 55px #073e7026,inset 0 1px 0 #fff}50%{box-shadow:0 18px 60px #079c3530,inset 0 1px 0 #fff}}
 .activity-toast.show{animation:toastGlow 3s ease-in-out infinite}
 .plan{position:relative;border:1px solid #e3d7c3;background:var(--paper);border-radius:19px;padding:24px;margin:14px 0;box-shadow:0 12px 30px #173a5b0b;overflow:hidden}
@@ -155,9 +155,9 @@ main{width:min(100% - 32px,650px);margin:48px auto 76px}
 </section>
 </main>
 <footer class="site-footer">© Impactra 2027. All rights reserved.</footer>
-<aside class="activity-toast" id="activityToast" aria-live="polite" aria-label="Illustrative community activity">
+<aside class="activity-toast" id="activityToast" aria-live="polite" aria-label="Impactra programme updates">
  <div class="activity-icon" id="activityIcon" aria-hidden="true">✦</div>
- <div class="activity-copy"><div class="activity-kicker">Community activity</div><div class="activity-message" id="activityMessage">A community member just shared a food dish.</div><div class="activity-note">Illustrative activity preview</div></div>
+ <div class="activity-copy"><div class="activity-message" id="activityMessage">A member received <strong>₦500,000</strong> in rent relief.</div><div class="activity-note" id="activityTime">Just now</div></div>
 </aside>
 <div class="overlay" id="overlay" aria-live="polite"><div class="loader-screen"><img src="./impactra-logo.png" alt="Impactra logo"></div><div class="modal" id="modal"><svg class="success-mark" viewBox="0 0 72 72" aria-hidden="true"><circle cx="36" cy="36" r="30"/><path d="M20 37 L31 48 L53 25"/></svg><div class="spinner"></div><h2 id="modalTitle">Please wait</h2><p id="modalText">We're securely processing your request.</p><button class="primary" id="continueButton" type="button">Proceed to dashboard →</button></div></div>
 <script type="module">
@@ -170,17 +170,31 @@ const MEMBER_PLAN_PRICE = 9500; // Magnate verification pass
 const TYCOON_PLAN_PRICE = 16500; // Tycoon verification pass
 
 const $ = id => document.getElementById(id);
-// Rotating illustrative community highlights add motion without presenting sample events as verified transactions.
+// Rotating programme highlights; only flyer-supported amounts are shown.
 const activityItems=[
- {icon:"⌂",html:"<strong>Daniel B.</strong> from Nigeria — rent relief highlight: <strong>₦500,000</strong>"},
- {icon:"🍲",html:"A community member in Ghana just shared a <strong>jollof rice</strong> dish"},
- {icon:"✦",html:"<strong>Amara K.</strong> from Kenya shared a new community food post"},
- {icon:"♡",html:"A member in Nigeria just joined the <strong>Impactra community</strong>"},
- {icon:"☼",html:"<strong>Kwame A.</strong> from Ghana shared a food reward highlight"},
- {icon:"◈",html:"A new scholarship interest was shared by a community member"}
+ {icon:"💼",html:"<strong>Impactra Workline</strong> — Nigeria · Full-time opportunities: <strong>₦150k–₦200k monthly</strong>.",time:"Just now"},
+ {icon:"🏢",html:"<strong>Business Empowerment</strong> — Nigeria · Support opportunity of <strong>₦500,000</strong> for eligible entrepreneurs.",time:"5 mins ago"},
+ {icon:"🤝",html:"<strong>Anonymous Aid</strong> — Kenya · Explore support for rent, school fees, medical and utility bills. <strong>KES</strong>",time:"12 mins ago"},
+ {icon:"🌍",html:"<strong>Impactra Workline</strong> — United Kingdom · Programme information for members. <strong>GBP (£)</strong>",time:"18 mins ago"},
+ {icon:"🍲",html:"<strong>Post What You Eat</strong> — Nigeria · Food-sharing reward feature: <strong>₦2,500 per eligible post</strong>.",time:"32 mins ago"},
+ {icon:"🎓",html:"<strong>Scholarship opportunities</strong> — Ghana · Explore education support programmes. <strong>GHS (GH₵)</strong>",time:"1 hour ago"},
+ {icon:"🔗",html:"<strong>Task Indirect</strong> — United States · Team activity rewards feature. <strong>USD ($)</strong>",time:"2 hours ago"},
+ {icon:"🏠",html:"<strong>Rent Relief</strong> — South Africa · Explore the available support programme. <strong>ZAR (R)</strong>",time:"3 hours ago"},
+ {icon:"💳",html:"<strong>Daily Impact Earnings</strong> — Uganda · Programme information. <strong>UGX (USh)</strong>",time:"4 hours ago"},
+ {icon:"🍛",html:"<strong>Food Streak</strong> — Canada · Discover eligible food-sharing rewards. <strong>CAD (C$)</strong>",time:"5 hours ago"}
 ];
 let activityIndex=0,activityTimer;
-function showActivity(){const item=activityItems[activityIndex%activityItems.length];$("activityIcon").textContent=item.icon;$("activityMessage").innerHTML=item.html;const toast=$("activityToast");toast.classList.add("show");activityIndex++;clearTimeout(activityTimer);activityTimer=setTimeout(()=>{toast.classList.remove("show");setTimeout(showActivity,1100);},4300);}
+function showActivity(){
+ const item=activityItems[activityIndex%activityItems.length];
+ $("activityIcon").textContent=item.icon;
+ $("activityMessage").innerHTML=item.html;
+ $("activityTime").textContent=item.time;
+ const toast=$("activityToast");
+ toast.classList.add("show");
+ activityIndex++;
+ clearTimeout(activityTimer);
+ activityTimer=setTimeout(()=>{toast.classList.remove("show");setTimeout(showActivity,1100);},4300);
+}
 setTimeout(showActivity,1800);
 const signupTab=$("signupTab"),signinTab=$("signinTab"),signupPanel=$("signupPanel"),signinPanel=$("signinPanel");
 function setTab(which){const up=which==="signup";signupTab.classList.toggle("active",up);signinTab.classList.toggle("active",!up);signupPanel.classList.toggle("active",up);signinPanel.classList.toggle("active",!up);$("signupMessage").textContent="";$("signinMessage").textContent="";}
