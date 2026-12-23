@@ -82,13 +82,20 @@ main{width:min(100% - 32px,650px);margin:48px auto 76px}
 .overlay.loading .modal{display:none;}
 .loader-screen img{width:118px;height:118px;object-fit:contain;animation:logoPulse 1.05s ease-in-out infinite;display:block;margin:0 auto 18px;}
 .loader-screen p{display:none;}
-.modal{width:min(100%,390px);text-align:center;border:1px solid #e7dbc3;border-radius:22px;padding:30px 24px;background:var(--paper);box-shadow:0 25px 90px #092f5440}
+.modal{width:min(100%,340px);text-align:center;border:1px solid #e7dbc3;border-radius:20px;padding:23px 20px;background:var(--paper);box-shadow:0 25px 90px #092f5440}
 .modal-logo{width:104px;height:104px;object-fit:contain;display:block;margin:0 auto 18px;animation:logoPulse 1.05s ease-in-out infinite;filter:drop-shadow(0 8px 18px #073e7020)}
 @keyframes logoPulse{0%,100%{transform:scale(.91);opacity:.72}50%{transform:scale(1.06);opacity:1}}
 .modal.success .modal-logo{animation:none;transform:none;opacity:1}\n.spinner{display:none;width:54px;height:54px;border:3px solid #e8dfcf;border-top-color:var(--red);border-right-color:var(--green);border-radius:50%;margin:0 auto 18px;animation:spin .8s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
-.modal h2{font:800 22px Manrope,sans-serif;color:var(--navy);margin:0 0 9px}
-.modal p{font-size:12px;line-height:1.7;color:#68788a;margin:0 0 20px}
+.modal h2{font:800 20px Manrope,sans-serif;color:var(--navy);margin:0 0 8px}
+.modal p{font-size:11px;line-height:1.65;color:#68788a;margin:0 0 16px}
+
+.success-mark{width:66px;height:66px;margin:0 auto 15px;display:none}
+.modal.success .success-mark{display:block}
+.success-mark circle{fill:#e8f8ee;stroke:#079c35;stroke-width:2.5;stroke-dasharray:190;stroke-dashoffset:190;animation:circleDraw .65s ease-out forwards}
+.success-mark path{fill:none;stroke:#079c35;stroke-width:5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:42;stroke-dashoffset:42;animation:tickDraw .45s .55s ease-out forwards}
+@keyframes circleDraw{to{stroke-dashoffset:0}}
+@keyframes tickDraw{to{stroke-dashoffset:0}}
 .modal .primary{display:none}.modal.success .spinner{display:none}.modal.success .primary{display:block}
 @media(max-width:600px){
  .topline{padding:0 18px;font-size:8px}.topline-right{display:none}
@@ -141,7 +148,7 @@ main{width:min(100% - 32px,650px);margin:48px auto 76px}
 <div class="plan recommended" id="tycoonPlan"><div class="ribbon">RECOMMENDED</div><div class="plan-name">TYCOON PLAN</div><div class="validity">12-month validity</div><div class="price" id="tycoonPrice">₦16,500</div><div class="price-label">Verification pass</div><ul class="benefits"><li>Unlimited access to all Impactra features</li><li>Impact Bonus: ₦25,000</li><li>Post What You Eat: ₦5,000 × 3 daily</li><li>Food Streak: ₦500 per streak</li><li>Rent Relief pathway: ₦500,000 – ₦1,000,000</li><li>Expanded access to scholarship opportunities</li><li>Full access to Impactra Rent Relief programmes</li><li>Access to all food, restaurant and reward features</li><li>Access to all available community tasks and activities</li><li>Priority access to programme updates and opportunities</li><li>12-month subscription validity</li></ul><button type="button" class="primary choose-plan" data-plan="tycoon">Select Tycoon Plan →</button></div>
 </section>
 </main>
-<div class="overlay" id="overlay" aria-live="polite"><div class="loader-screen"><img src="./impactra-logo.png" alt="Impactra logo"></div><div class="modal" id="modal"><img class="modal-logo" src="./logo.png" alt="Impactra logo"><div class="spinner"></div><h2 id="modalTitle">Please wait</h2><p id="modalText">We're securely processing your request.</p><button class="primary" id="continueButton" type="button">Proceed to dashboard →</button></div></div>
+<div class="overlay" id="overlay" aria-live="polite"><div class="loader-screen"><img src="./impactra-logo.png" alt="Impactra logo"></div><div class="modal" id="modal"><svg class="success-mark" viewBox="0 0 72 72" aria-hidden="true"><circle cx="36" cy="36" r="30"/><path d="M20 37 L31 48 L53 25"/></svg><div class="spinner"></div><h2 id="modalTitle">Please wait</h2><p id="modalText">We're securely processing your request.</p><button class="primary" id="continueButton" type="button">Proceed to dashboard →</button></div></div>
 <script type="module">
 /* Supabase configuration: paste your project URL and publishable/anon key below.
    Never put a service_role key in browser code. */
@@ -284,10 +291,17 @@ document.querySelectorAll(".choose-plan").forEach(btn=>btn.addEventListener("cli
   $("overlay").classList.remove("loading");
   $("modal").classList.add("success");
   $("modalTitle").textContent="Account created successfully!";
-  $("modalText").textContent="Your "+(plan==="tycoon"?"Tycoon":"Magnate")+" plan has been selected successfully. Proceed to your Impactra dashboard.";
-  $("continueButton").textContent="Proceed to dashboard →";
-  $("continueButton").onclick=()=>{location.href=DASHBOARD_URL;};
+  $("modalText").textContent="Your "+(plan==="tycoon"?"Tycoon":"Magnate")+" plan has been selected successfully.";
+  let secondsLeft=5;
+  const goToDashboard=()=>{if(window.impactraRedirectTimer)clearInterval(window.impactraRedirectTimer);location.href=DASHBOARD_URL;};
+  $("continueButton").textContent="Proceed to dashboard ("+secondsLeft+") →";
+  $("continueButton").onclick=goToDashboard;
   $("continueButton").style.display="block";
+  window.impactraRedirectTimer=setInterval(()=>{
+    secondsLeft--;
+    if(secondsLeft<=0){goToDashboard();return;}
+    $("continueButton").textContent="Proceed to dashboard ("+secondsLeft+") →";
+  },1000);
  }catch(err){
   // Keep the page blocked and show the real failure instead of silently dismissing the loader.
   $("overlay").classList.remove("loading");
