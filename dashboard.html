@@ -178,17 +178,36 @@ body.dark .programme-page .programme-info b{color:#eaf4fc}
 @media(max-width:380px){.programme-page .programme-info-grid{grid-template-columns:1fr}.programme-page .programme-lock-visual{width:116px;height:116px}}
 
 
-/* Final activation and member-support refinements */
-.activation-plan-panel{overflow:hidden}
-.activation-plan-title{font:800 clamp(25px,6vw,34px) Manrope, sans-serif;color:var(--navy);margin:8px 0}
-.activation-benefit-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;margin:20px 0}
-.activation-benefit{background:linear-gradient(145deg,#fffefa,#f6f0e4);border:1px solid #e9dfca;border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:7px;min-height:122px}
-.activation-benefit>span{font-size:24px;color:#d99131;font-weight:800}
-.activation-benefit b{color:var(--navy);font-size:14px}
-.activation-benefit small{color:#718096;line-height:1.5;font-size:12px}
-.activation-note{background:#f4f7fc;border:1px solid #dfe8f3;border-radius:16px;padding:15px;margin:15px 0}
-.activation-note b{color:var(--navy)}
-.activation-note p{font-size:13px;line-height:1.6;margin:7px 0 0;color:#65758b}
+/* Premium membership activation page */
+#activatePage .subhero{padding:27px 23px 30px;min-height:190px;position:relative;overflow:hidden;background:radial-gradient(circle at 92% 15%,#397bb3 0,transparent 35%),linear-gradient(135deg,#0b4b82,#062b52);}
+#activatePage .subhero:after{content:"";position:absolute;width:210px;height:210px;border:1px solid #ffffff20;border-radius:50%;right:-75px;bottom:-135px;box-shadow:0 0 0 18px #ffffff08,0 0 0 38px #ffffff06}
+#activatePage .subhero h1{font-size:clamp(25px,6vw,31px);max-width:390px;letter-spacing:-.8px}
+#activatePage .subhero p{max-width:440px;font-size:13px}
+.activation-plan-panel{overflow:hidden;padding:0;border:1px solid #e6dcc8;box-shadow:0 16px 40px #173c6012}
+.activation-plan-head{padding:22px 19px 20px;background:linear-gradient(145deg,#fffefa,#f8f3e9);border-bottom:1px solid #eee5d5}
+.activation-plan-head .eyebrow{color:#9a7a45;letter-spacing:1.8px}
+.activation-plan-title{font:800 clamp(25px,6vw,32px)/1.15 Manrope,sans-serif;color:var(--navy);margin:9px 0 8px;letter-spacing:-.8px}
+.activation-plan-description{font-size:13px;line-height:1.65;color:#718096;margin:0;max-width:560px}
+.activation-plan-status{display:inline-flex;align-items:center;gap:8px;margin-top:15px;padding:8px 11px;border-radius:99px;background:#fff0cf;border:1px solid #f0dba9;color:#855d17;font-size:10px;font-weight:800;letter-spacing:.2px}
+.activation-plan-status i{width:7px;height:7px;border-radius:50%;background:#e2a12b;box-shadow:0 0 0 4px #e2a12b20}
+.activation-content{padding:19px}
+.activation-section-title{font:800 16px Manrope;color:var(--navy);margin:0 0 5px}
+.activation-section-subtitle{font-size:11px;line-height:1.55;color:#8190a1;margin:0 0 14px}
+.activation-benefit-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;margin:0 0 17px}
+.activation-benefit{background:linear-gradient(145deg,#fff,#f8f6f0);border:1px solid #e9e1d2;border-radius:17px;padding:15px 14px;display:flex;flex-direction:column;align-items:flex-start;gap:8px;min-height:145px;box-shadow:0 5px 16px #173c6008}
+.activation-benefit-icon{width:39px;height:39px;border-radius:13px;display:grid;place-items:center;background:linear-gradient(145deg,#edf5fc,#dceaf7);color:#195486;border:1px solid #d5e4f2;box-shadow:inset 0 1px #fff}
+.activation-benefit-icon svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.activation-benefit b{color:var(--navy);font-size:13px;line-height:1.3}
+.activation-benefit small{color:#718096;line-height:1.55;font-size:11px}
+.activation-note{display:flex;gap:12px;align-items:flex-start;background:linear-gradient(145deg,#f5f8fc,#edf3fa);border:1px solid #dce6f1;border-radius:16px;padding:15px;margin:0 0 15px}
+.activation-note-icon{width:34px;height:34px;flex:none;border-radius:11px;background:#e1edf8;color:#205985;display:grid;place-items:center}
+.activation-note-icon svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.activation-note b{color:var(--navy);font-size:13px}
+.activation-note p{font-size:11px;line-height:1.65;margin:5px 0 0;color:#65758b}
+.activation-plan-panel>.locked,.activation-plan-panel>#paymentBtn{margin-left:19px;margin-right:19px;width:calc(100% - 38px)}
+.activation-plan-panel>.locked{margin-bottom:0}
+.activation-plan-panel>#paymentBtn{margin-bottom:20px;min-height:51px;font-size:13px}
+@media(max-width:380px){.activation-benefit-grid{grid-template-columns:1fr}.activation-benefit{min-height:unset}.activation-content{padding:16px}.activation-plan-head{padding:20px 16px}}
 .support-welcome-panel{text-align:center;padding:25px 20px;overflow:hidden}
 .support-hero{margin-bottom:16px}
 .support-orbit{width:142px;height:142px;margin:0 auto 17px;position:relative;display:grid;place-items:center}
@@ -407,17 +426,25 @@ body.dark .programme-page .programme-info b{color:#eaf4fc}
 </section>
 
 <section class="pageview" id="activatePage">
- <div class="subhero"><div class="eyebrow">MEMBERSHIP ACTIVATION</div><h1>Activate your Impactra account</h1><p>Review your membership package and the programme access attached to it before continuing.</p></div>
+ <div class="subhero"><div class="eyebrow">MEMBERSHIP ACTIVATION</div><h1>Activate your Impactra account</h1><p>Review your membership package, included programmes and member benefits before continuing.</p></div>
  <div class="panel activation-plan-panel">
-  <div class="eyebrow">YOUR SELECTED MEMBERSHIP</div><h2 class="activation-plan-title" id="activationPlanName">Your package will appear here</h2>
-  <p id="activationPlanDescription">Once your account is connected, your selected Magnet or Tyco package, activation fee and package information will be displayed here.</p>
-  <div class="activation-benefit-grid">
-   <div class="activation-benefit"><span>✦</span><b>Programme access</b><small>Access eligible Impactra features included in your package.</small></div>
-   <div class="activation-benefit"><span>↗</span><b>Member rewards</b><small>View applicable reward programmes and their eligibility rules.</small></div>
-   <div class="activation-benefit"><span>⌂</span><b>Support pathways</b><small>See the support and assistance programmes available to members.</small></div>
-   <div class="activation-benefit"><span>₦</span><b>Account activity</b><small>Track approved transactions and payouts in your account history.</small></div>
+  <div class="activation-plan-head">
+   <div class="eyebrow">YOUR MEMBERSHIP</div>
+   <h2 class="activation-plan-title" id="activationPlanName">Your selected package</h2>
+   <p class="activation-plan-description" id="activationPlanDescription">Your Magnet or Tyco membership details, activation fee and package-specific benefits will appear here once your account is connected.</p>
+   <div class="activation-plan-status"><i></i> Awaiting membership activation</div>
   </div>
-  <div class="activation-note"><b>Important information</b><p>Programme access, earnings and assistance requests are subject to the terms, eligibility checks and review process for your selected package. Withdrawals and support payments are shown as paid only after they have been approved and processed.</p></div>
+  <div class="activation-content">
+   <h3 class="activation-section-title">What your membership covers</h3>
+   <p class="activation-section-subtitle">Your exact access and eligibility depend on the Magnet or Tyco package registered to your account.</p>
+   <div class="activation-benefit-grid">
+    <div class="activation-benefit"><span class="activation-benefit-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5m0 14h16M7 15l4-4 3 2 5-6"/><path d="M15 7h4v4"/></svg></span><b>Programme access</b><small>Access eligible Impactra programmes included in your selected membership.</small></div>
+    <div class="activation-benefit"><span class="activation-benefit-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M17 7.5c0-1.7-2.2-3-5-3s-5 1.3-5 3 2.2 3 5 3 5 1.3 5 3-2.2 3-5 3-5-1.3-5-3"/></svg></span><b>Member rewards</b><small>View reward programmes, applicable earnings and the rules for qualifying activities.</small></div>
+    <div class="activation-benefit"><span class="activation-benefit-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V21H3z"/><path d="M9 21v-7h6v7"/></svg></span><b>Support pathways</b><small>Explore rent relief, business support and other assistance programmes available to eligible members.</small></div>
+    <div class="activation-benefit"><span class="activation-benefit-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 9h10M7 13h4m4 2 2-2 2 2"/></svg></span><b>Account activity</b><small>Review approved transactions, withdrawal decisions and payouts recorded in your account.</small></div>
+   </div>
+   <div class="activation-note"><span class="activation-note-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg></span><div><b>Important information</b><p>Programme access, earnings and assistance requests are subject to your package terms, eligibility checks and review. A withdrawal or support payment will only be marked as paid after it has been approved and successfully processed.</p></div></div>
+  </div>
   <div class="locked">Your account is currently pending activation. Your registered package and activation fee will load here when the account database is connected.</div>
   <button class="primary" id="paymentBtn" style="width:100%;margin-top:13px">Continue to activation</button>
  </div>
