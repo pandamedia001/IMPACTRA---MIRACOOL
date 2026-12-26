@@ -177,6 +177,48 @@ body.dark .programme-page .programme-info{background:#132e45;border-color:#29445
 body.dark .programme-page .programme-info b{color:#eaf4fc}
 @media(max-width:380px){.programme-page .programme-info-grid{grid-template-columns:1fr}.programme-page .programme-lock-visual{width:116px;height:116px}}
 
+
+/* Final activation and member-support refinements */
+.activation-plan-panel{overflow:hidden}
+.activation-plan-title{font:800 clamp(25px,6vw,34px) Manrope, sans-serif;color:var(--navy);margin:8px 0}
+.activation-benefit-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;margin:20px 0}
+.activation-benefit{background:linear-gradient(145deg,#fffefa,#f6f0e4);border:1px solid #e9dfca;border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:7px;min-height:122px}
+.activation-benefit>span{font-size:24px;color:#d99131;font-weight:800}
+.activation-benefit b{color:var(--navy);font-size:14px}
+.activation-benefit small{color:#718096;line-height:1.5;font-size:12px}
+.activation-note{background:#f4f7fc;border:1px solid #dfe8f3;border-radius:16px;padding:15px;margin:15px 0}
+.activation-note b{color:var(--navy)}
+.activation-note p{font-size:13px;line-height:1.6;margin:7px 0 0;color:#65758b}
+.support-welcome-panel{text-align:center;padding:25px 20px;overflow:hidden}
+.support-hero{margin-bottom:16px}
+.support-orbit{width:142px;height:142px;margin:0 auto 17px;position:relative;display:grid;place-items:center}
+.support-orbit:before,.support-orbit:after,.support-orbit-ring{content:"";position:absolute;border-radius:50%;inset:0;border:1px solid rgba(50,105,157,.16);animation:supportOrbitPulse 3s ease-out infinite}
+.support-orbit:after{inset:11px;animation-delay:1s}
+.support-orbit-ring{inset:22px;background:radial-gradient(circle,#eaf3ff,#dceafa);border:1px solid #cbdcf0;animation-delay:2s}
+.support-icon{width:82px;height:82px;border-radius:27px;background:linear-gradient(145deg,#24598c,#4385bd);color:white;display:grid;place-items:center;box-shadow:0 12px 28px #285b8b45;z-index:1;animation:supportIconFloat 3s ease-in-out infinite}
+.support-icon svg{width:58px;height:58px}
+.support-welcome-panel h2{font:800 23px Manrope,sans-serif;color:var(--navy);margin:8px 0}
+.support-welcome-panel>p{color:#728096;line-height:1.6;margin:0 auto 18px;max-width:440px}
+.support-response{margin-top:17px;padding:13px;background:#f3f7fb;border-radius:14px;display:grid;grid-template-columns:10px 1fr;column-gap:8px;text-align:left;align-items:center}
+.support-response small{grid-column:2;color:#718096;line-height:1.45;margin-top:3px}
+.support-live-dot{width:9px;height:9px;border-radius:50%;background:#36ae78;box-shadow:0 0 0 5px #36ae781c;grid-row:span 2}
+.support-topic-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0}
+.support-topic{padding:17px;min-width:0}
+.support-topic-icon{width:42px;height:42px;border-radius:14px;background:#edf3fb;color:#2c6598;display:grid;place-items:center;font-size:23px;font-weight:800;margin-bottom:12px}
+.support-topic h3{font-size:15px;color:var(--navy);margin:0 0 7px}
+.support-topic p{font-size:12px;line-height:1.55;color:#748196;margin:0}
+.support-contact-panel{display:grid;gap:16px}
+.support-contact-panel h3{color:var(--navy);margin:5px 0}
+.support-contact-panel p{font-size:13px;line-height:1.6;color:#718096}
+.support-contact-line{display:flex;align-items:center;gap:12px;padding:13px;background:#f8f5ed;border-radius:14px}
+.support-contact-line>span{width:40px;height:40px;display:grid;place-items:center;border-radius:12px;background:#fff;color:#d88e2d;font-size:21px}
+.support-contact-line div{display:grid;gap:3px}
+.support-contact-line small{color:#718096}
+@keyframes supportOrbitPulse{0%{transform:scale(.88);opacity:.65}70%,100%{transform:scale(1.12);opacity:0}}
+@keyframes supportIconFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+@media(max-width:380px){.activation-benefit-grid,.support-topic-grid{grid-template-columns:1fr}.support-topic{padding:16px}}
+@media(prefers-reduced-motion:reduce){.support-orbit:before,.support-orbit:after,.support-orbit-ring,.support-icon{animation:none}}
+
 </style>
 </head>
 <body>
@@ -364,9 +406,39 @@ body.dark .programme-page .programme-info b{color:#eaf4fc}
  <div class="panel"><h3>Transaction history</h3><div id="withdrawHistory" class="emptyhint">No withdrawal transactions yet.</div></div>
 </section>
 
-<section class="pageview" id="activatePage"><div class="subhero"><div class="eyebrow">MEMBERSHIP ACTIVATION</div><h1>Activate your Impactra account</h1><p>Complete the membership activation process to unlock eligible programme features.</p></div><div class="panel"><h3>Your membership plan</h3><p>Plan and activation fee will be read from your registered account when Supabase is connected.</p><div class="locked">Your account is currently pending activation.</div><button class="primary" id="paymentBtn" style="width:100%;margin-top:13px">Continue to activation</button></div></section>
+<section class="pageview" id="activatePage">
+ <div class="subhero"><div class="eyebrow">MEMBERSHIP ACTIVATION</div><h1>Activate your Impactra account</h1><p>Review your membership package and the programme access attached to it before continuing.</p></div>
+ <div class="panel activation-plan-panel">
+  <div class="eyebrow">YOUR SELECTED MEMBERSHIP</div><h2 class="activation-plan-title" id="activationPlanName">Your package will appear here</h2>
+  <p id="activationPlanDescription">Once your account is connected, your selected Magnet or Tyco package, activation fee and package information will be displayed here.</p>
+  <div class="activation-benefit-grid">
+   <div class="activation-benefit"><span>✦</span><b>Programme access</b><small>Access eligible Impactra features included in your package.</small></div>
+   <div class="activation-benefit"><span>↗</span><b>Member rewards</b><small>View applicable reward programmes and their eligibility rules.</small></div>
+   <div class="activation-benefit"><span>⌂</span><b>Support pathways</b><small>See the support and assistance programmes available to members.</small></div>
+   <div class="activation-benefit"><span>₦</span><b>Account activity</b><small>Track approved transactions and payouts in your account history.</small></div>
+  </div>
+  <div class="activation-note"><b>Important information</b><p>Programme access, earnings and assistance requests are subject to the terms, eligibility checks and review process for your selected package. Withdrawals and support payments are shown as paid only after they have been approved and processed.</p></div>
+  <div class="locked">Your account is currently pending activation. Your registered package and activation fee will load here when the account database is connected.</div>
+  <button class="primary" id="paymentBtn" style="width:100%;margin-top:13px">Continue to activation</button>
+ </div>
+</section>
 
-<section class="pageview" id="supportPage"><div class="subhero"><div class="eyebrow">IMPACTRA SUPPORT</div><h1>We're here to help</h1><p>Contact the support team for assistance with your account and programme information.</p></div><div class="panel"><h3>24/7 Support</h3><p>Send a message to the Impactra support team.</p><button class="primary" id="supportBtn" style="width:100%">Contact support</button></div></section>
+<section class="pageview" id="supportPage">
+ <div class="subhero support-hero"><div class="eyebrow">IMPACTRA MEMBER CARE</div><h1>We're here to help</h1><p>Questions about your account, membership or an Impactra programme? Our support team is ready to guide you.</p></div>
+ <div class="panel support-welcome-panel">
+  <div class="support-orbit" aria-hidden="true"><div class="support-orbit-ring"></div><div class="support-icon"><svg viewBox="0 0 100 100" fill="none"><path d="M18 53v-7a32 32 0 0 1 64 0v7" stroke="currentColor" stroke-width="7" stroke-linecap="round"/><rect x="13" y="49" width="17" height="27" rx="8" fill="currentColor"/><rect x="70" y="49" width="17" height="27" rx="8" fill="currentColor"/><path d="M78 77c-5 9-15 13-28 13" stroke="currentColor" stroke-width="6" stroke-linecap="round"/><circle cx="47" cy="90" r="5" fill="#e8a23a"/></svg></div></div>
+  <div class="eyebrow">IMPACTRA CUSTOMER CARE</div><h2>How can we help you today?</h2><p>Get help with your membership, applications, withdrawals, profile or programme access.</p>
+  <button class="primary" id="supportBtn" style="width:100%">Contact support team</button>
+  <div class="support-response"><span class="support-live-dot"></span><b>We're here for you</b><small>Send us a message and include the email or phone number linked to your account.</small></div>
+ </div>
+ <div class="support-topic-grid">
+  <div class="panel support-topic"><span class="support-topic-icon">◎</span><h3>Account & membership</h3><p>Questions about signing in, account details, activation and your Magnet or Tyco package.</p></div>
+  <div class="panel support-topic"><span class="support-topic-icon">▤</span><h3>Applications & programmes</h3><p>Get guidance on Rent Relief, Business Empowerment, scholarships and other programme requirements.</p></div>
+  <div class="panel support-topic"><span class="support-topic-icon">₦</span><h3>Withdrawals & payments</h3><p>Ask about transaction records, withdrawal requests, payment status and bank details.</p></div>
+  <div class="panel support-topic"><span class="support-topic-icon">♧</span><h3>Profile & personal details</h3><p>Get help updating your contact information, profile or saved bank account details.</p></div>
+ </div>
+ <div class="panel support-contact-panel"><div><div class="eyebrow">NEED A HAND?</div><h3>Tell us what happened.</h3><p>When contacting support, share a short description of the issue. Never send your password, PIN or one-time verification code.</p></div><div class="support-contact-line"><span>✉</span><div><b>Email support</b><small>impactraventures@gmail.com</small></div></div></div>
+</section>
 
 <section class="pageview" id="profilePage"><div class="subhero"><div class="eyebrow">MEMBER PROFILE</div><h1>Your profile</h1><p>Manage your personal information, profile photo and bank details.</p></div>
  <div class="panel profile-photo-panel">
