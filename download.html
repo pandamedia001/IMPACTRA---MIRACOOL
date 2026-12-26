@@ -99,21 +99,27 @@ body.dark .drawer .menuitem.selected .menuicon{color:#9bd7ff;background:rgba(64,
 
 .fooditem[hidden]{display:none!important}
 
-.profile-photo-panel{display:grid;justify-items:center;text-align:center}
-.profile-photo-wrap{position:relative;width:104px;height:104px;display:block}
-.profile-photo{width:104px;height:104px;border-radius:50%;background:linear-gradient(145deg,#0b5790,#072f59);border:4px solid #fff;box-shadow:0 0 0 1px #e5d6bc,0 12px 25px #173c6020;display:grid;place-items:center;color:#fff;font-size:30px;font-weight:800;position:absolute;inset:0;overflow:hidden;cursor:pointer}
-.profile-photo img{width:100%;height:100%;border-radius:50%;object-fit:cover}
-.profile-photo-add{position:absolute;right:-5px;bottom:1px;width:25px;height:25px;border-radius:50%;background:#f3a21a;color:#fff;border:2px solid #fff;display:grid;place-items:center;font-size:17px;font-weight:700;line-height:1;cursor:pointer;box-shadow:0 3px 9px #173c6030}
-.profile-section-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.profile-section-head h3{margin:0 0 8px}
-.profile-section-head p{margin:0 0 12px}
-.profile-hint{display:block;color:var(--muted);font-size:11px;line-height:1.5}
-.bank-summary{display:grid;gap:12px;padding:14px;border:1px solid var(--line);border-radius:14px;background:#fffdf8}
-.bank-summary div{display:grid;gap:3px}
-.bank-summary small{color:var(--muted);font-size:10px}
-.bank-summary strong{font-size:13px;color:var(--ink);overflow-wrap:anywhere}
-.edit-bank-btn{width:36px;height:36px;border:1px solid var(--line);border-radius:50%;background:#fff;color:#174b79;font-size:18px;cursor:pointer;flex:none}
-#bankEditor[hidden],#bankSummary[hidden],#photoPending[hidden]{display:none!important}
+/* Profile page refinement */
+.profile-photo-panel{padding:24px 18px!important;display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:0}
+.profile-photo-group{position:relative;width:112px;height:112px;display:block;margin:0 auto}
+.profile-photo{position:absolute;inset:0;width:112px;height:112px;border-radius:50%;overflow:hidden;border:3px solid #fff;box-shadow:0 0 0 1px #e5d6bc,0 10px 24px #173c6018;display:grid;place-items:center}
+.profile-photo img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+.profile-photo-add{position:absolute;right:-7px;bottom:5px;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:#f3a21a;color:#fff;border:3px solid #fff;font-size:20px;font-weight:500;line-height:1;cursor:pointer;box-shadow:0 4px 10px #173c6030}
+.photo-hint{margin:14px 0 0!important;text-align:center;color:var(--muted);font-size:12px}
+.profile-section-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.profile-section-heading h3{margin:0}
+.profile-status{font-size:10px;color:#718096;font-weight:700}
+.profile-save-main{width:100%;margin-top:16px;min-height:48px}
+.bank-intro{margin:5px 0 0;color:var(--muted);font-size:12px}
+.bank-summary{display:flex;align-items:center;gap:12px;padding:14px;border:1px solid var(--line);border-radius:16px;background:#fffdf8}
+.bank-summary-icon{width:42px;height:42px;flex:none;border-radius:13px;background:#eaf2fa;color:#124b78;display:grid;place-items:center;font-size:20px;font-weight:900}
+.bank-summary-copy{min-width:0;flex:1;display:grid;gap:3px}
+.bank-summary-copy strong{font-size:13px;color:var(--ink)}.bank-summary-copy span{font-size:11px;color:var(--muted)}.bank-summary-copy small{font-size:11px;letter-spacing:1px;color:var(--muted)}
+.edit-bank-btn{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:#fff;color:var(--navy);display:grid;place-items:center;cursor:pointer;flex:none}
+.edit-bank-btn svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.bank-api-note{font-size:10px;color:var(--muted);line-height:1.5;margin:12px 0 0}
+#bankSummary[hidden],#bankEditor[hidden]{display:none!important}
+body.dark .bank-summary{background:#10283e;border-color:#29445c}body.dark .bank-summary-icon{background:#183c59;color:#d8eaff}body.dark .edit-bank-btn{background:#10283e;border-color:#29445c;color:#e7f0f7}
 
 </style>
 </head>
@@ -305,12 +311,15 @@ body.dark .drawer .menuitem.selected .menuicon{color:#9bd7ff;background:rgba(64,
 
 <section class="pageview" id="supportPage"><div class="subhero"><div class="eyebrow">IMPACTRA SUPPORT</div><h1>We're here to help</h1><p>Contact the support team for assistance with your account and programme information.</p></div><div class="panel"><h3>24/7 Support</h3><p>Send a message to the Impactra support team.</p><button class="primary" id="supportBtn" style="width:100%">Contact support</button></div></section>
 
-<section class="pageview" id="profilePage"><div class="subhero"><div class="eyebrow">MEMBER PROFILE</div><h1>Your profile</h1><p>Manage your personal information, profile photo and preferred withdrawal account.</p></div>
- <div class="panel profile-photo-panel"><div class="profile-photo-wrap"><label class="profile-photo" for="profilePhotoInput"><img id="profilePhotoPreview" alt="Profile photo" hidden><span id="profilePhotoInitial">M</span></label><label class="profile-photo-add" for="profilePhotoInput" aria-label="Choose profile photo">＋</label></div><input id="profilePhotoInput" type="file" accept="image/*" hidden><p style="text-align:center;margin:12px 0 0">Choose a profile picture, then save your profile to apply it.</p><small id="photoPending" class="profile-hint" hidden>Photo selected · Save profile to apply</small></div>
- <div class="panel"><div class="profile-section-head"><h3>Personal details</h3><span class="profile-hint">Your account information</span></div><div class="formgrid"><div class="field"><label>Full name</label><input id="profileName" autocomplete="name" placeholder="Full name"></div><div class="field"><label>Email address</label><input id="profileEmail" type="email" autocomplete="email" placeholder="Email address"></div><div class="field"><label>Phone number</label><input id="profilePhone" type="tel" autocomplete="tel" placeholder="Phone number"></div><button class="secondary" id="saveProfile">Save profile</button></div></div>
- <div class="panel"><div class="profile-section-head"><div><h3>Bank account details</h3><p>Preferred account for withdrawal requests.</p></div><button class="edit-bank-btn" id="editBank" type="button" aria-label="Edit bank details">✎</button></div>
- <div id="bankSummary" class="bank-summary" hidden><div><small>Bank</small><strong id="savedBank">—</strong></div><div><small>Account name</small><strong id="savedAccountName">—</strong></div><div><small>Account number</small><strong id="savedAccountNumber">—</strong></div></div>
- <div id="bankEditor"><div class="formgrid"><div class="field"><label>Bank</label><select id="profileBank"><option value="">Select bank</option><option>Access Bank</option><option>First Bank</option><option>GTBank</option><option>UBA</option><option>Zenith Bank</option><option>Fidelity Bank</option><option>Opay</option><option>Palmpay</option><option>Moniepoint</option><option>Other</option></select></div><div class="field"><label>Account number</label><input id="profileAccount" inputmode="numeric" maxlength="10" placeholder="10-digit account number"></div><div class="field"><label>Account name</label><input id="profileAccountName" placeholder="Account holder name"></div><button class="secondary" id="verifyAccount" type="button">Verify account name</button><small id="accountLookupMessage" class="profile-hint" aria-live="polite">Account-name verification will work once the secure bank lookup service is connected.</small><button class="primary" id="saveBank" type="button">Save bank details</button></div></div>
+<section class="pageview" id="profilePage"><div class="subhero"><div class="eyebrow">MEMBER PROFILE</div><h1>Your profile</h1><p>Manage your personal information, profile photo and bank details.</p></div>
+ <div class="panel profile-photo-panel">
+  <div class="profile-photo-group"><label class="profile-photo" for="profilePhotoInput"><img id="profilePhotoPreview" alt="Profile photo" hidden><span id="profilePhotoInitial">M</span></label><label class="profile-photo-add" for="profilePhotoInput" aria-label="Choose profile photo">＋</label></div>
+  <input id="profilePhotoInput" type="file" accept="image/*" hidden><p class="photo-hint">Choose a photo, then save your profile to apply it.</p>
+ </div>
+ <div class="panel profile-details-panel"><div class="profile-section-heading"><h3>Personal details</h3><span class="profile-status" id="profileSaveStatus">Your details</span></div><div class="formgrid"><div class="field"><label>Full name</label><input id="profileName" placeholder="Full name" autocomplete="name"></div><div class="field"><label>Email address</label><input id="profileEmail" type="email" placeholder="Email address" autocomplete="email"></div><div class="field"><label>Phone number</label><input id="profilePhone" type="tel" placeholder="Phone number" autocomplete="tel"></div></div><button class="primary profile-save-main" id="saveProfile">Save profile</button></div>
+ <div class="panel bank-panel"><div class="profile-section-heading"><div><h3>Bank account details</h3><p class="bank-intro">Save your preferred account for withdrawals.</p></div></div>
+  <div id="bankSummary" class="bank-summary" hidden><div class="bank-summary-icon">₦</div><div class="bank-summary-copy"><strong id="bankSummaryName">Account name</strong><span id="bankSummaryBank">Bank name</span><small id="bankSummaryNumber">••••••••••</small></div><button type="button" class="edit-bank-btn" id="editBankBtn" aria-label="Edit bank details" title="Edit bank details"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 5 5 5M4 20l4.2-.8L19 8.4a2.1 2.1 0 0 0-3-3L5.2 16.2 4 20Z"/></svg></button></div>
+  <div id="bankEditor"><div class="formgrid"><div class="field"><label>Bank</label><select id="profileBank"><option value="">Select bank</option><option>Access Bank</option><option>First Bank</option><option>GTBank</option><option>UBA</option><option>Zenith Bank</option><option>Fidelity Bank</option><option>Opay</option><option>Palmpay</option><option>Moniepoint</option><option>Other</option></select></div><div class="field"><label>Account number</label><input id="profileAccount" inputmode="numeric" maxlength="10" placeholder="10-digit account number"></div><div class="field"><label>Account name</label><input id="profileAccountName" placeholder="Account holder name"></div></div><button type="button" class="secondary" id="saveBankDetails">Save bank details</button><p class="bank-api-note">Account name verification will be enabled when a secure bank verification service is connected.</p></div>
  </div>
 </section>
 </main>
@@ -431,64 +440,18 @@ if(impactPop){
  setTimeout(()=>{showImpact();impactTimer=setInterval(showImpact,6200)},900);
 }
 let pendingProfilePhoto=null;
-function previewProfilePhoto(file){
- if(!file)return;
- if(!file.type.startsWith('image/')){toast('Please choose an image file.');return}
- const reader=new FileReader();
- reader.onload=()=>{pendingProfilePhoto=reader.result;const im=document.getElementById('profilePhotoPreview');im.src=pendingProfilePhoto;im.hidden=false;document.getElementById('profilePhotoInitial').hidden=true;document.getElementById('photoPending').hidden=false};
- reader.readAsDataURL(file);
-}
-const savedPhoto=localStorage.getItem('impactra-profile-photo');
-if(savedPhoto){['topAvatarImage','profilePhotoPreview'].forEach(id=>{const im=document.getElementById(id);if(im){im.src=savedPhoto;im.hidden=false}});document.getElementById('topAvatarInitial').hidden=true;document.getElementById('profilePhotoInitial').hidden=true}
-document.getElementById('profilePhotoInput').onchange=e=>previewProfilePhoto(e.target.files[0]);
-document.getElementById('topAvatarInput').onchange=e=>{previewProfilePhoto(e.target.files[0]);document.getElementById('profilePhotoPreview').scrollIntoView({behavior:'smooth',block:'center'})};
-['profileName','profileEmail','profilePhone','profileBank','profileAccount','profileAccountName'].forEach(id=>{const v=localStorage.getItem('impactra-'+id);if(v&&document.getElementById(id))document.getElementById(id).value=v});
-function refreshBankSummary(){
- const bank=localStorage.getItem('impactra-profileBank')||'';
- const account=localStorage.getItem('impactra-profileAccount')||'';
- const name=localStorage.getItem('impactra-profileAccountName')||'';
- const has=!!(bank&&account&&name);
- document.getElementById('bankSummary').hidden=!has;
- document.getElementById('bankEditor').hidden=has;
- document.getElementById('savedBank').textContent=bank||'—';
- document.getElementById('savedAccountName').textContent=name||'—';
- document.getElementById('savedAccountNumber').textContent=account?('••••••'+account.slice(-4)):'—';
-}
-refreshBankSummary();
-document.getElementById('saveProfile').onclick=()=>{
- const name=document.getElementById('profileName').value.trim();
- const email=document.getElementById('profileEmail').value.trim();
- const phone=document.getElementById('profilePhone').value.trim();
- if(!name||!email||!phone){toast('Please complete your name, email and phone number.');return}
- if(!document.getElementById('profileEmail').checkValidity()){toast('Enter a valid email address.');return}
- [['profileName',name],['profileEmail',email],['profilePhone',phone]].forEach(([id,v])=>localStorage.setItem('impactra-'+id,v));
- document.getElementById('memberName').textContent=name.split(' ')[0];
- document.getElementById('topAvatarInitial').textContent=name[0].toUpperCase();
- localStorage.setItem('impactra-member-name',name);
- if(pendingProfilePhoto){localStorage.setItem('impactra-profile-photo',pendingProfilePhoto);document.getElementById('topAvatarImage').src=pendingProfilePhoto;document.getElementById('topAvatarImage').hidden=false;document.getElementById('topAvatarInitial').hidden=true;pendingProfilePhoto=null;document.getElementById('photoPending').hidden=true}
- toast('Profile saved on this device.');
-};
-document.getElementById('editBank').onclick=()=>{document.getElementById('bankEditor').hidden=false;document.getElementById('bankSummary').hidden=true};
-document.getElementById('verifyAccount').onclick=async()=>{
- const bank=document.getElementById('profileBank').value,account=document.getElementById('profileAccount').value.trim(),msg=document.getElementById('accountLookupMessage');
- if(!bank||!/^\\d{10}$/.test(account)){msg.textContent='Select a bank and enter a valid 10-digit account number.';return}
- msg.textContent='Checking account details…';
- try{
-  const response=await fetch('/api/resolve-account',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({bank,accountNumber:account})});
-  if(!response.ok)throw new Error('lookup unavailable');
-  const result=await response.json();
-  const resolved=result.accountName||result.data?.account_name||'';
-  if(!resolved)throw new Error('no name returned');
-  document.getElementById('profileAccountName').value=resolved;
-  msg.textContent='Account name verified.';
- }catch(err){msg.textContent='Automatic verification is not connected yet. Connect a secure bank-resolution API to enable this feature; enter the account name manually for now.'}
-};
-document.getElementById('saveBank').onclick=()=>{
- const bank=document.getElementById('profileBank').value,account=document.getElementById('profileAccount').value.trim(),name=document.getElementById('profileAccountName').value.trim();
- if(!bank||!/^\\d{10}$/.test(account)||!name){toast('Enter the bank, valid 10-digit account number and account name.');return}
- [['profileBank',bank],['profileAccount',account],['profileAccountName',name]].forEach(([id,v])=>localStorage.setItem('impactra-'+id,v));
- refreshBankSummary();toast('Bank details saved on this device.');
-};
+function renderProfilePhoto(url,applyToHeader=false){const preview=document.getElementById('profilePhotoPreview');if(preview){preview.src=url;preview.hidden=false}const initial=document.getElementById('profilePhotoInitial');if(initial)initial.hidden=true;if(applyToHeader){const top=document.getElementById('topAvatarImage');if(top){top.src=url;top.hidden=false}const topInitial=document.getElementById('topAvatarInitial');if(topInitial)topInitial.hidden=true}}
+function chooseProfilePhoto(file){if(!file)return;if(!file.type.startsWith('image/')){toast('Please choose an image file.');return}const reader=new FileReader();reader.onload=()=>{pendingProfilePhoto=reader.result;renderProfilePhoto(pendingProfilePhoto,false);const status=document.getElementById('profileSaveStatus');if(status)status.textContent='Photo not saved yet'};reader.readAsDataURL(file)}
+const savedPhoto=localStorage.getItem('impactra-profile-photo');if(savedPhoto)renderProfilePhoto(savedPhoto,true);
+document.getElementById('profilePhotoInput').onchange=e=>chooseProfilePhoto(e.target.files[0]);
+document.getElementById('topAvatarInput').onchange=e=>{const f=e.target.files[0];if(f){document.getElementById('profilePhotoInput').files=e.target.files;chooseProfilePhoto(f);document.getElementById('profilePage').scrollIntoView({behavior:'smooth',block:'start'})}};
+['profileName','profileEmail','profilePhone','profileBank','profileAccount','profileAccountName'].forEach(id=>{const v=localStorage.getItem('impactra-'+id);const el=document.getElementById(id);if(v&&el)el.value=v});
+function updateBankSummary(){const bank=document.getElementById('profileBank').value.trim(),num=document.getElementById('profileAccount').value.trim(),name=document.getElementById('profileAccountName').value.trim();const summary=document.getElementById('bankSummary');if(bank&&num&&name){document.getElementById('bankSummaryName').textContent=name;document.getElementById('bankSummaryBank').textContent=bank;document.getElementById('bankSummaryNumber').textContent='••••••'+num.slice(-4);summary.hidden=false;document.getElementById('bankEditor').hidden=true}else{summary.hidden=true;document.getElementById('bankEditor').hidden=false}}
+function saveBank(){const bank=document.getElementById('profileBank').value.trim(),num=document.getElementById('profileAccount').value.trim(),name=document.getElementById('profileAccountName').value.trim();if(!bank||!/^\d{10}$/.test(num)||!name){toast('Enter a bank, valid 10-digit account number and account name.');return false}['profileBank','profileAccount','profileAccountName'].forEach(id=>localStorage.setItem('impactra-'+id,document.getElementById(id).value.trim()));updateBankSummary();toast('Bank details saved on this device.');return true}
+const savedBank=localStorage.getItem('impactra-profileBank'),savedAccount=localStorage.getItem('impactra-profileAccount'),savedAccountName=localStorage.getItem('impactra-profileAccountName');if(savedBank&&savedAccount&&savedAccountName)updateBankSummary();
+document.getElementById('editBankBtn').onclick=()=>{document.getElementById('bankSummary').hidden=true;document.getElementById('bankEditor').hidden=false};
+document.getElementById('saveBankDetails').onclick=saveBank;
+document.getElementById('saveProfile').onclick=()=>{const name=document.getElementById('profileName').value.trim(),email=document.getElementById('profileEmail').value.trim(),phone=document.getElementById('profilePhone').value.trim();if(!name||!email||!phone){toast('Please complete your name, email and phone number.');return}['profileName','profileEmail','profilePhone'].forEach(id=>localStorage.setItem('impactra-'+id,document.getElementById(id).value.trim()));document.getElementById('memberName').textContent=name.split(' ')[0];document.getElementById('topAvatarInitial').textContent=name.charAt(0).toUpperCase();localStorage.setItem('impactra-member-name',name);if(pendingProfilePhoto){localStorage.setItem('impactra-profile-photo',pendingProfilePhoto);renderProfilePhoto(pendingProfilePhoto,true);pendingProfilePhoto=null}const status=document.getElementById('profileSaveStatus');if(status)status.textContent='Saved on this device';toast('Profile saved on this device. Cloud sync is not connected yet.')};
 function loadWithdrawal(){const req=JSON.parse(localStorage.getItem('impactra-withdrawal')||'null');const first=document.getElementById('withdrawFirst'),locked=document.getElementById('withdrawLocked'),history=document.getElementById('withdrawHistory');if(req){first.hidden=true;locked.hidden=false;history.innerHTML='<div class="withdraw-history-item"><strong>Withdrawal request · Pending</strong>₦'+Number(req.amount).toLocaleString('en-NG')+'<br>'+req.bank+' · '+req.account+'<br><span style="color:#a77816;font-weight:800">PENDING ACTIVATION</span></div>'}else{first.hidden=false;locked.hidden=true;history.textContent='No withdrawal transactions yet.'}}
 loadWithdrawal();document.getElementById('withdrawForm').onsubmit=e=>{e.preventDefault();const amount=Number(document.getElementById('withdrawAmount').value);if(!Number.isFinite(amount)||amount<=0){toast('Enter a valid withdrawal amount.');return}const recordedBalance=Number((document.getElementById('balanceAmount').textContent||'').replace(/[^0-9.]/g,''))||0;if(amount>recordedBalance){toast('The requested amount is above your recorded balance.');return}const req={amount,bank:document.getElementById('withdrawBank').value,account:document.getElementById('withdrawAccount').value,name:document.getElementById('withdrawName').value,date:new Date().toISOString()};localStorage.setItem('impactra-withdrawal',JSON.stringify(req));loadWithdrawal();toast('Withdrawal request saved as pending. Activation is required for processing.')};
 const profileBank=document.getElementById('profileBank');document.getElementById('withdrawBank').addEventListener('change',()=>{});
