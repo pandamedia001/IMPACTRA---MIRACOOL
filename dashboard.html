@@ -254,11 +254,11 @@ body.dark .programme-page .programme-info b{color:#eaf4fc}
 </header>
 <main>
 <section class="pageview active" id="homePage">
- <div class="notice"><span class="pulse"></span><span><span class="notice-copy"><b>Your account is pending activation.</b><small>Activate your account to access all member programmes.</small></span></span></div>
+ <div class="notice"><span class="pulse"></span><span><span class="notice-copy"><b id="memberNoticeTitle">Checking your account…</b><small id="memberNoticeText">Connecting securely to your Impactra member account.</small></span></span></div>
  <section class="balance">
   <div class="balancehead"><div class="eyebrow">TOTAL BALANCE</div><div class="eyebrow">MEMBER WALLET</div></div>
   <button class="currency-switch" id="currencySwitch" type="button" aria-label="Change display currency" title="Change currency"><span class="currency-globe" id="currencyFlag">🇳🇬</span><b id="currencyCode">NGN</b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.8 8.5A8 8 0 0 1 19 6l1.5 1.5M20.5 4.5v3h-3M19.2 15.5A8 8 0 0 1 5 18l-1.5-1.5M3.5 19.5v-3h3"/></svg></button>
-  <div class="amount" id="balanceAmount" data-ngn="0">₦500,000.00</div><div class="balance-sub" id="balanceRefresh">Updated 1 second ago</div>
+  <div class="amount" id="balanceAmount" data-ngn="0">Loading balance…</div><div class="balance-sub" id="balanceRefresh">Updated 1 second ago</div><div class="balance-sub" id="impactBonusAmount">Impact Bonus: Loading…</div>
   
   <div class="balancefoot"><div class="card-brands"><span class="visa-mark">VISA</span><span class="master-mark"><i></i><b></b></span><span class="verve-mark">verve</span></div><button class="activate" data-page="activate"><svg viewBox="0 0 24 24"><path d="M12 3 5 6v5c0 5 3 8 7 10 4-2 7-5 7-10V6l-7-3Z"/><path d="m9 12 2 2 4-4"/></svg> ACTIVATE ACCOUNT</button></div>
  </section>
@@ -739,5 +739,170 @@ if(hero){
  startCarousel();
 }
 </script>
+
+<script type="module">
+/* Impactra dashboard: live Supabase integration using the SQL schema supplied by the owner. */
+const IMPACTRA_SUPABASE_URL = "https://dfmjetawhoyawthqddlb.supabase.co";
+const IMPACTRA_SUPABASE_ANON_KEY = "sb_publishable_up9ef3gae_T6forAPX1FPA_OeTMy6ZE";
+const $live = id => document.getElementById(id);
+let impactraSB, impactraUser, impactraProfile={}, walletRows=[], appRows=[], withdrawalRows=[], currencyRate=1, profileChannel, dataChannel;
+let memberCurrency='NGN', walletTotal=0, impactBonusTotal=0;
+const approvalInFlight=new Set();
+const money = (value, code=memberCurrency) => {
+ const n=Number(value||0);
+ try{return new Intl.NumberFormat(undefined,{style:'currency',currency:code,minimumFractionDigits:2,maximumFractionDigits:2}).format(n)}
+ catch{return code+' '+n.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})}
+};
+const firstValue=(obj,keys)=>{for(const key of keys){const v=obj?.[key];if(v!==undefined&&v!==null&&v!=='')return v;}return undefined;};
+function setText(id,value){const el=$live(id);if(el&&value!==undefined&&value!==null)el.textContent=String(value)}
+function planLabel(plan){const p=String(plan||'').toLowerCase();return p==='tycoon'?'Tycoon Plan':p==='magnate'?'Magnate Plan':plan||'Plan not selected';}
+function setMemberName(name){if(!name)return;const clean=String(name).trim();setText('memberName',clean.split(/\s+/)[0]);setText('topAvatarInitial',clean.charAt(0).toUpperCase());const pn=$live('profileName');if(pn)pn.value=clean;}
+function renderProfile(profile,user){
+ const meta=user?.user_metadata||{};
+ const full=firstValue(profile,['full_name'])||meta.full_name||meta.name||user?.email?.split('@')[0]||'Member';
+ const email=user?.email||''; const phone=firstValue(profile,['phone'])||meta.phone||'';
+ setMemberName(full);
+ for(const [id,val] of [['profileEmail',email],['profilePhone',phone],['withdrawName',firstValue(profile,['account_name'])||full],['profileBank',profile.bank_name],['profileAccount',profile.account_number],['profileAccountName',profile.account_name],['withdrawBank',profile.bank_name],['withdrawAccount',profile.account_number]]){const el=$live(id);if(el&&val!==undefined&&val!==null)el.value=val;}
+ const bank=profile.bank_name,acct=profile.account_number,acctName=profile.account_name;
+ if(bank&&acct&&acctName){setText('bankSummaryName',acctName);setText('bankSummaryBank',bank);setText('bankSummaryNumber','••••••'+String(acct).slice(-4));const summary=$live('bankSummary'),editor=$live('bankEditor');if(summary)summary.hidden=false;if(editor)editor.hidden=true;}
+ if(profile.profile_photo_url){renderProfilePhoto(profile.profile_photo_url,true);}
+}
+function renderActivation(profile,user){
+ const state=String(profile.membership_status||'pending').toLowerCase();
+ const active=['active','activated','approved','verified','paid'].includes(state);
+ const plan=firstValue(profile,['selected_plan'])||user?.user_metadata?.selected_plan;
+ const fee=firstValue(profile,['activation_fee','plan_fee','membership_fee','amount_due']);
+ setText('activationPlanName',planLabel(plan));
+ const desc=$live('activationPlanDescription');
+ if(desc){const feeText=fee!==undefined?money(fee,memberCurrency):'';desc.textContent=(feeText?`Your ${planLabel(plan)} activation fee is ${feeText}. `:'')+(active?'Your membership is active.':'Your membership is awaiting activation confirmation.');}
+ const status=document.querySelector('.activation-plan-status');if(status)status.innerHTML='<i></i>'+(active?'Membership active':'Awaiting membership activation');
+ const lock=document.querySelector('.activation-plan-panel .locked');if(lock)lock.textContent=active?'Your Impactra membership is active. Eligible programmes are now available according to your plan.':'Your account is pending activation. Once your payment is verified and membership_status is updated, your access will unlock automatically.';
+ setText('memberNoticeTitle',active?'Your account is active.':'Your account is pending activation.');
+ setText('memberNoticeText',active?'Your membership access is now available.':'Activate your membership to access eligible member programmes.');
+ document.querySelectorAll('.activate').forEach(b=>b.textContent=active?'ACCOUNT ACTIVE':'ACTIVATE ACCOUNT');
+ const locked=$live('withdrawLocked'),first=$live('withdrawFirst');
+ // The SQL allows a member to submit a withdrawal request while its processing remains pending.
+ if(first)first.hidden=false;if(locked)locked.hidden=true;
+}
+function renderWallet(){
+ const currencyRows=walletRows.filter(row=>String(row.currency_code||'NGN').toUpperCase()===memberCurrency);
+ walletTotal=currencyRows.reduce((sum,row)=>sum+Number(row.amount||0),0);
+ impactBonusTotal=currencyRows.filter(row=>row.transaction_type==='impact_bonus').reduce((sum,row)=>sum+Number(row.amount||0),0);
+ const amount=$live('balanceAmount');if(amount){amount.dataset.ngn=String(memberCurrency==='NGN'?walletTotal:(walletTotal/(currencyRate||1)));amount.textContent=money(walletTotal);}
+ setText('withdrawBalance',money(walletTotal));setText('impactBonusAmount','Impact Bonus: '+money(impactBonusTotal));
+ const list=$live('activityList');if(list){
+  const rows=[...walletRows].sort((a,b)=>new Date(b.created_at)-new Date(a.created_at)).slice(0,8);
+  const existing=list.querySelectorAll('[data-live-transaction]');existing.forEach(n=>n.remove());
+  rows.forEach(row=>{const item=document.createElement('div');item.className='activityrow';item.dataset.liveTransaction='1';const label=String(row.description||row.transaction_type||'Wallet activity');const date=row.created_at?new Date(row.created_at).toLocaleString():'';item.innerHTML='<div class="acticon"><span>₦</span></div><div class="acttext"><strong></strong><small></small></div><span class="status"></span>';item.querySelector('strong').textContent=label;item.querySelector('small').textContent=date;item.querySelector('.status').textContent=(Number(row.amount)>=0?'+':'')+money(row.amount,row.currency_code||memberCurrency);list.append(item);});
+ }
+}
+function renderApplications(){
+ const rent=appRows.filter(x=>x.programme==='rent_relief').sort((a,b)=>new Date(b.submitted_at)-new Date(a.submitted_at))[0];
+ const biz=appRows.filter(x=>x.programme==='business_empowerment').sort((a,b)=>new Date(b.submitted_at)-new Date(a.submitted_at))[0];
+ function show(kind,row){if(!row)return;const isRent=kind==='rent';const page=$live(isRent?'rentPage':'businessPage'),form=$live(isRent?'rentForm':'businessForm'),panel=$live(isRent?'rentSubmitted':'businessSubmitted');if(page)page.classList.add('submitted-state');if(form)form.hidden=true;if(panel)panel.hidden=false;setText(isRent?'rentSubmittedAmount':'businessSubmittedAmount',money(row.requested_amount,row.currency_code));const p=panel?.querySelector('p');if(p)p.textContent=(isRent?'Your Rent Relief request':'Your Business Empowerment request')+' of '+money(row.requested_amount,row.currency_code)+' is '+row.status+'.';const status=panel?.querySelector('.pending-status');if(status)status.innerHTML='<span></span> '+String(row.status||'pending').toUpperCase();}
+ if(rent)show('rent',rent);else{$live('rentForm').hidden=false;$live('rentSubmitted').hidden=true;$live('rentPage').classList.remove('submitted-state');}
+ if(biz)show('business',biz);else{$live('businessForm').hidden=false;$live('businessSubmitted').hidden=true;$live('businessPage').classList.remove('submitted-state');}
+}
+function renderWithdrawals(){
+ const host=$live('withdrawHistory');if(!host)return;
+ if(!withdrawalRows.length){host.textContent='No withdrawal transactions yet.';return;}
+ host.innerHTML='';withdrawalRows.forEach(row=>{const item=document.createElement('div');item.className='withdraw-history-item';const title=document.createElement('strong');title.textContent='Withdrawal request · '+String(row.status||'pending').toUpperCase();const detail=document.createElement('div');detail.textContent=money(row.amount,row.currency_code)+' · '+(row.bank_name||'Bank not set')+' · '+(row.account_number?'••••••'+String(row.account_number).slice(-4):'');const date=document.createElement('small');date.textContent=row.created_at?new Date(row.created_at).toLocaleString():'';item.append(title,detail,date);host.append(item);});
+}
+async function fetchMemberData(){
+ if(!impactraUser)return;
+ const uid=impactraUser.id;
+ const [profileRes,walletRes,appsRes,withdrawRes,rateRes]=await Promise.all([
+  impactraSB.from('profiles').select('*').eq('id',uid).maybeSingle(),
+  impactraSB.from('wallet_transactions').select('*').eq('user_id',uid).order('created_at',{ascending:false}),
+  impactraSB.from('programme_applications').select('*').eq('user_id',uid).order('submitted_at',{ascending:false}),
+  impactraSB.from('withdrawal_requests').select('*').eq('user_id',uid).order('created_at',{ascending:false}),
+  impactraSB.from('currency_rates').select('currency_code,local_per_ngn')
+ ]);
+ for(const r of [profileRes,walletRes,appsRes,withdrawRes,rateRes])if(r.error)throw r.error;
+ impactraProfile=profileRes.data||{};walletRows=walletRes.data||[];appRows=appsRes.data||[];withdrawalRows=withdrawRes.data||[];
+ memberCurrency=String(impactraProfile.currency_code||'NGN').toUpperCase();
+ const rate=(rateRes.data||[]).find(x=>x.currency_code===memberCurrency);currencyRate=Number(rate?.local_per_ngn||1);
+ renderProfile(impactraProfile,impactraUser);renderWallet();renderActivation(impactraProfile,impactraUser);renderApplications();renderWithdrawals();
+}
+async function resumePendingApprovals(){
+ for(const app of appRows.filter(x=>x.status==='pending')){
+  if(approvalInFlight.has(app.id))continue;approvalInFlight.add(app.id);
+  const delay=Math.max(0,new Date(app.submitted_at).getTime()+10000-Date.now());
+  setTimeout(async()=>{try{const {error}=await impactraSB.rpc('complete_application_approval',{p_application_id:app.id});if(error)throw error;await fetchMemberData();}catch(err){console.warn('Pending application approval:',err.message||err);}finally{approvalInFlight.delete(app.id);}},delay);
+ }
+}
+async function loadImpactraMember(){
+ try{
+  const {data:{session},error}=await impactraSB.auth.getSession();if(error)throw error;
+  if(!session?.user){setText('memberNoticeTitle','Sign in required');setText('memberNoticeText','Please sign in through your Impactra account to load your live member dashboard.');setText('balanceAmount','—');setText('withdrawBalance','—');const btn=$live('paymentBtn');if(btn)btn.disabled=true;return;}
+  impactraUser=session.user;const btn=$live('paymentBtn');if(btn)btn.disabled=false;
+  await fetchMemberData();await resumePendingApprovals();
+  if(profileChannel)await impactraSB.removeChannel(profileChannel);if(dataChannel)await impactraSB.removeChannel(dataChannel);
+  profileChannel=impactraSB.channel('impactra-profile-'+impactraUser.id).on('postgres_changes',{event:'*',schema:'public',table:'profiles',filter:'id=eq.'+impactraUser.id},()=>fetchMemberData().catch(console.error)).subscribe();
+  dataChannel=impactraSB.channel('impactra-ledger-'+impactraUser.id)
+   .on('postgres_changes',{event:'*',schema:'public',table:'wallet_transactions',filter:'user_id=eq.'+impactraUser.id},()=>fetchMemberData().catch(console.error))
+   .on('postgres_changes',{event:'*',schema:'public',table:'programme_applications',filter:'user_id=eq.'+impactraUser.id},()=>fetchMemberData().catch(console.error))
+   .on('postgres_changes',{event:'*',schema:'public',table:'withdrawal_requests',filter:'user_id=eq.'+impactraUser.id},()=>fetchMemberData().catch(console.error)).subscribe();
+ }catch(err){console.error('Impactra Supabase:',err);setText('memberNoticeTitle','Could not load your live account');setText('memberNoticeText',err.message||'Check Supabase permissions and table access.');setText('balanceAmount','Unavailable');setText('withdrawBalance','Unavailable');}
+}
+async function saveImpactraProfile(){
+ if(!impactraUser)throw new Error('Please sign in again.');
+ const full=$live('profileName').value.trim(),phone=$live('profilePhone').value.trim();if(!full||!phone)throw new Error('Please complete your name and phone number.');
+ const {error}=await impactraSB.from('profiles').update({full_name:full,phone}).eq('id',impactraUser.id);if(error)throw error;
+ await impactraSB.auth.updateUser({data:{...(impactraUser.user_metadata||{}),full_name:full,phone}});await fetchMemberData();setText('profileSaveStatus','Saved to your account');toast('Profile updated successfully.');
+}
+async function saveImpactraBank(){
+ if(!impactraUser)throw new Error('Please sign in again.');const bank=$live('profileBank').value.trim(),account=$live('profileAccount').value.trim(),name=$live('profileAccountName').value.trim();
+ if(!bank||!/^\d{10}$/.test(account)||!name)throw new Error('Enter a bank, valid 10-digit account number and account name.');
+ const {error}=await impactraSB.from('profiles').update({bank_name:bank,account_number:account,account_name:name}).eq('id',impactraUser.id);if(error)throw error;await fetchMemberData();toast('Bank details saved to your Impactra account.');
+}
+function formValues(form){return [...form.querySelectorAll('input,textarea,select')].map(el=>el.value.trim());}
+async function submitProgramme(form,programme,amount){
+ if(!impactraUser)throw new Error('Please sign in to submit an application.');
+ if(!['active','activated','approved','verified','paid'].includes(String(impactraProfile.membership_status||'pending').toLowerCase()))throw new Error('Activate your membership before submitting this programme application.');
+ const values=formValues(form);let applicationData={};
+ if(programme==='rent_relief')applicationData={full_name:values[0],phone:values[1],email:values[2],residential_address:values[3],accommodation_type:values[4]};
+ else applicationData={full_name:values[0],phone:values[1],email:values[2],business_category:values[3],business_description:values[4]};
+ const {data,error}=await impactraSB.from('programme_applications').insert({user_id:impactraUser.id,programme,requested_amount:amount,currency_code:memberCurrency,application_data:applicationData}).select('*').single();if(error)throw error;
+ approvalInFlight.add(data.id);appRows=[data,...appRows];renderApplications();toast('Application saved. Your 10-second review is starting.');
+ const waitUntil=new Date(data.submitted_at).getTime()+10000;let remaining=Math.max(0,waitUntil-Date.now());
+ const isRent=programme==='rent_relief',modal=$live(isRent?'rentModalBack':'businessModalBack');
+ if(modal){modal.classList.add('open');modal.setAttribute('aria-hidden','false');document.body.classList.add('rent-modal-open');}
+ const countdown=$live(isRent?'rentCountdown':'businessCountdown'),countView=$live(isRent?'rentCountdownView':'businessCountdownView'),pendingView=$live(isRent?'rentPendingView':'businessPendingView');if(countView)countView.hidden=false;if(pendingView)pendingView.hidden=true;
+ const submit=form.querySelector('button[type=submit]');if(submit)submit.disabled=true;
+ try{
+  while(remaining>0){if(countdown)countdown.textContent=String(Math.ceil(remaining/1000));await new Promise(r=>setTimeout(r,Math.min(1000,remaining)));remaining=waitUntil-Date.now();}
+  let result,errorRpc;
+  for(let attempt=0;attempt<5;attempt++){const rpc=await impactraSB.rpc('complete_application_approval',{p_application_id:data.id});result=rpc.data;errorRpc=rpc.error;if(!errorRpc)break;await new Promise(r=>setTimeout(r,1000));}
+  if(errorRpc)throw errorRpc;
+  await fetchMemberData();if(pendingView)pendingView.hidden=false;if(countView)countView.hidden=true;
+  toast('Application approved and wallet updated.');
+ }catch(err){console.error(err);toast(err.message||'Application is saved, but approval could not be completed.');await fetchMemberData();}
+ finally{approvalInFlight.delete(data.id);if(submit)submit.disabled=false;}
+}
+async function submitWithdrawal(form){
+ if(!impactraUser)throw new Error('Please sign in to request a withdrawal.');
+ const bank=$live('withdrawBank').value.trim(),account=$live('withdrawAccount').value.trim(),name=$live('withdrawName').value.trim(),amount=Number($live('withdrawAmount').value);
+ if(!bank||!/^\d{10}$/.test(account)||!name||!Number.isFinite(amount)||amount<=0)throw new Error('Complete all withdrawal details correctly.');
+ if(amount>walletTotal)throw new Error('Your withdrawal request is above your available wallet balance.');
+ const {error}=await impactraSB.from('withdrawal_requests').insert({user_id:impactraUser.id,amount,currency_code:memberCurrency,bank_name:bank,account_number:account,account_name:name});if(error)throw error;
+ await fetchMemberData();form.reset();toast('Withdrawal request submitted and saved as pending review.');
+}
+(async()=>{
+ try{
+  const {createClient}=await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');impactraSB=createClient(IMPACTRA_SUPABASE_URL,IMPACTRA_SUPABASE_ANON_KEY);await loadImpactraMember();
+  const bindButton=(id,fn)=>{const el=$live(id);if(el)el.onclick=async()=>{try{el.disabled=true;await fn();}catch(e){toast(e.message||'Unable to save.');}finally{el.disabled=false;}}};
+  bindButton('saveProfile',saveImpactraProfile);bindButton('saveBankDetails',saveImpactraBank);
+  const rentForm=$live('rentForm');if(rentForm)rentForm.onsubmit=async e=>{e.preventDefault();if(!rentForm.reportValidity())return;const amount=Number($live('rentAmount').value||0);try{await submitProgramme(rentForm,'rent_relief',amount);}catch(err){toast(err.message||'Unable to submit rent relief request.');}};
+  const businessForm=$live('businessForm');if(businessForm)businessForm.onsubmit=async e=>{e.preventDefault();if(!businessForm.reportValidity())return;const amount=Number($live('businessAmount').value||0);try{await submitProgramme(businessForm,'business_empowerment',amount);}catch(err){toast(err.message||'Unable to submit business application.');}};
+  const withdrawForm=$live('withdrawForm');if(withdrawForm)withdrawForm.onsubmit=async e=>{e.preventDefault();if(!withdrawForm.reportValidity())return;const btn=withdrawForm.querySelector('button[type=submit]');try{if(btn)btn.disabled=true;await submitWithdrawal(withdrawForm);}catch(err){toast(err.message||'Unable to submit withdrawal.');}finally{if(btn)btn.disabled=false;}};
+  const paymentBtn=$live('paymentBtn');if(paymentBtn)paymentBtn.onclick=()=>{const active=['active','activated','approved','verified','paid'].includes(String(impactraProfile.membership_status||'pending').toLowerCase());toast(active?'Your Impactra membership is already active.':'Your activation is awaiting payment verification. Your account status will update here when membership_status changes.');};
+  impactraSB.auth.onAuthStateChange((event,session)=>{if(event==='SIGNED_IN'&&session?.user){impactraUser=session.user;loadImpactraMember();}if(event==='SIGNED_OUT'){impactraUser=null;setText('memberNoticeTitle','Signed out');setText('memberNoticeText','Sign in again to access your member dashboard.');setText('balanceAmount','—');}});
+  // Fallback refresh keeps data current even if Realtime is not enabled for a table in Supabase.
+  setInterval(()=>{if(impactraUser)fetchMemberData().catch(err=>console.warn('Impactra refresh:',err));},30000);
+ }catch(err){console.error(err);setText('memberNoticeTitle','Supabase connection unavailable');setText('memberNoticeText',err.message||'Unable to connect to your Impactra account.');setText('balanceAmount','Unavailable');}
+})();
+</script>
+
 </body>
 </html>
