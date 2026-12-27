@@ -548,7 +548,7 @@ if(localStorage.getItem('impactra-theme')==='dark')document.body.classList.add('
 themeBtn.onclick=()=>{document.body.classList.toggle('dark');localStorage.setItem('impactra-theme',document.body.classList.contains('dark')?'dark':'light');syncThemeIcon()};
 function openModal(title,text){document.getElementById('modalTitle').textContent=title;document.getElementById('modalText').textContent=text;document.getElementById('modalBack').classList.add('open')}
 document.getElementById('modalClose').onclick=()=>document.getElementById('modalBack').classList.remove('open');document.getElementById('modalGo').onclick=()=>{document.getElementById('modalBack').classList.remove('open');go('activate')};
-document.getElementById('paymentBtn').onclick=()=>toast('Payment page will be connected in the next integration stage.');document.getElementById('supportBtn').onclick=()=>location.href='mailto:impactraventures@gmail.com?subject=Impactra%20Support&body=Hello%20Impactra%20Support%2C%0A%0AI%20need%20assistance%20with%20my%20account.';
+document.getElementById('paymentBtn').onclick=()=>{window.location.href='payment.html';};document.getElementById('supportBtn').onclick=()=>location.href='mailto:impactraventures@gmail.com?subject=Impactra%20Support&body=Hello%20Impactra%20Support%2C%0A%0AI%20need%20assistance%20with%20my%20account.';
 
 function greeting(){const h=new Date().getHours();document.getElementById('greeting').textContent=h<12?'Good morning':h<17?'Good afternoon':'Good evening'}
 greeting();setInterval(greeting,60000);
@@ -1012,7 +1012,7 @@ async function submitWithdrawal(form){
   const rentForm=$live('rentForm');if(rentForm)rentForm.onsubmit=async e=>{e.preventDefault();if(!rentForm.reportValidity())return;const amount=Number($live('rentAmount').value||0);try{await submitProgramme(rentForm,'rent_relief',amount);}catch(err){toast(err.message||'Unable to submit rent relief request.');}};
   const businessForm=$live('businessForm');if(businessForm)businessForm.onsubmit=async e=>{e.preventDefault();if(!businessForm.reportValidity())return;const amount=Number($live('businessAmount').value||0);try{await submitProgramme(businessForm,'business_empowerment',amount);}catch(err){toast(err.message||'Unable to submit business application.');}};
   const withdrawForm=$live('withdrawForm');if(withdrawForm)withdrawForm.onsubmit=async e=>{e.preventDefault();if(!withdrawForm.reportValidity())return;const btn=withdrawForm.querySelector('button[type=submit]');try{if(btn)btn.disabled=true;await submitWithdrawal(withdrawForm);}catch(err){toast(err.message||'Unable to submit withdrawal.');}finally{if(btn)btn.disabled=false;}};
-  const paymentBtn=$live('paymentBtn');if(paymentBtn)paymentBtn.onclick=()=>{const active=['active','activated','approved','verified','paid'].includes(String(impactraProfile.membership_status||'pending').toLowerCase());toast(active?'Your Impactra membership is already active.':'Your activation is awaiting payment verification. Your account status will update here when membership_status changes.');};
+  const paymentBtn=$live('paymentBtn');if(paymentBtn)paymentBtn.onclick=()=>{window.location.href='payment.html';};
   const signOutButton=$live('signOutBtn');
   if(signOutButton)signOutButton.addEventListener('click',async()=>{
    signOutButton.disabled=true;signOutButton.style.opacity='.6';
