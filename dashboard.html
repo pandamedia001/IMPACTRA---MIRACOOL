@@ -612,15 +612,16 @@ function chooseProfilePhoto(file){if(!file)return;if(!file.type.startsWith('imag
 // Supabase profile is the source of truth for the saved photo; don't flash stale device cache.
 document.getElementById('profilePhotoInput').onchange=e=>chooseProfilePhoto(e.target.files[0]);
 document.getElementById('topAvatarInput').onchange=e=>{const f=e.target.files[0];if(f){document.getElementById('profilePhotoInput').files=e.target.files;chooseProfilePhoto(f);document.getElementById('profilePage').scrollIntoView({behavior:'smooth',block:'start'})}};
-['profileName','profileEmail','profilePhone','profileBank','profileAccount','profileAccountName'].forEach(id=>{const v=localStorage.getItem('impactra-'+id);const el=document.getElementById(id);if(v&&el)el.value=v});
+// Profile and bank data are loaded only from the signed-in member's Supabase profile.
 function updateBankSummary(){const bank=document.getElementById('profileBank').value.trim(),num=document.getElementById('profileAccount').value.trim(),name=document.getElementById('profileAccountName').value.trim();const summary=document.getElementById('bankSummary');if(bank&&num&&name){document.getElementById('bankSummaryName').textContent=name;document.getElementById('bankSummaryBank').textContent=bank;document.getElementById('bankSummaryNumber').textContent='••••••'+num.slice(-4);summary.hidden=false;document.getElementById('bankEditor').hidden=true}else{summary.hidden=true;document.getElementById('bankEditor').hidden=false}}
 function saveBank(){const bank=document.getElementById('profileBank').value.trim(),num=document.getElementById('profileAccount').value.trim(),name=document.getElementById('profileAccountName').value.trim();if(!bank||!/^\d{10}$/.test(num)||!name){toast('Enter a bank, valid 10-digit account number and account name.');return false}['profileBank','profileAccount','profileAccountName'].forEach(id=>localStorage.setItem('impactra-'+id,document.getElementById(id).value.trim()));updateBankSummary();toast('Bank details saved on this device.');return true}
-const savedBank=localStorage.getItem('impactra-profileBank'),savedAccount=localStorage.getItem('impactra-profileAccount'),savedAccountName=localStorage.getItem('impactra-profileAccountName');if(savedBank&&savedAccount&&savedAccountName)updateBankSummary();
+// Do not restore bank details from this browser; Supabase is the member-specific source of truth.
 document.getElementById('editBankBtn').onclick=()=>{document.getElementById('bankSummary').hidden=true;document.getElementById('bankEditor').hidden=false};
-document.getElementById('saveBankDetails').onclick=saveBank;
-document.getElementById('saveProfile').onclick=()=>{const name=document.getElementById('profileName').value.trim(),email=document.getElementById('profileEmail').value.trim(),phone=document.getElementById('profilePhone').value.trim();if(!name||!email||!phone){toast('Please complete your name, email and phone number.');return}['profileName','profileEmail','profilePhone'].forEach(id=>localStorage.setItem('impactra-'+id,document.getElementById(id).value.trim()));document.getElementById('memberName').textContent=name.split(' ')[0];document.getElementById('topAvatarInitial').textContent=name.charAt(0).toUpperCase();localStorage.setItem('impactra-member-name',name);if(pendingProfilePhoto){localStorage.setItem('impactra-profile-photo',pendingProfilePhoto);renderProfilePhoto(pendingProfilePhoto,true);pendingProfilePhoto=null}const status=document.getElementById('profileSaveStatus');if(status)status.textContent='Saved on this device';toast('Profile saved on this device. Cloud sync is not connected yet.')};
-function loadWithdrawal(){const req=JSON.parse(localStorage.getItem('impactra-withdrawal')||'null');const first=document.getElementById('withdrawFirst'),locked=document.getElementById('withdrawLocked'),history=document.getElementById('withdrawHistory');if(req){first.hidden=true;locked.hidden=false;history.innerHTML='<div class="withdraw-history-item"><strong>Withdrawal request · Pending</strong>₦'+Number(req.amount).toLocaleString('en-NG')+'<br>'+req.bank+' · '+req.account+'<br><span style="color:#a77816;font-weight:800">PENDING ACTIVATION</span></div>'}else{first.hidden=false;locked.hidden=true;history.textContent='No withdrawal transactions yet.'}}
-loadWithdrawal();document.getElementById('withdrawForm').onsubmit=e=>{e.preventDefault();const amount=Number(document.getElementById('withdrawAmount').value);if(!Number.isFinite(amount)||amount<=0){toast('Enter a valid withdrawal amount.');return}const recordedBalance=Number((document.getElementById('balanceAmount').textContent||'').replace(/[^0-9.]/g,''))||0;if(amount>recordedBalance){toast('The requested amount is above your recorded balance.');return}const req={amount,bank:document.getElementById('withdrawBank').value,account:document.getElementById('withdrawAccount').value,name:document.getElementById('withdrawName').value,date:new Date().toISOString()};localStorage.setItem('impactra-withdrawal',JSON.stringify(req));loadWithdrawal();toast('Withdrawal request saved as pending. Activation is required for processing.')};
+document.getElementById('saveBankDetails').onclick=()=>toast('Saving your bank details…');
+document.getElementById('saveProfile').onclick=()=>toast('Saving your profile…');
+function loadWithdrawal(){/* Withdrawal history is rendered from the signed-in member's Supabase rows. */}
+loadWithdrawal();
+
 const profileBank=document.getElementById('profileBank');document.getElementById('withdrawBank').addEventListener('change',()=>{});
 document.getElementById('profileAccount').addEventListener('input',e=>{e.target.value=e.target.value.replace(/\D/g,'').slice(0,10)});
 document.getElementById('withdrawAccount').addEventListener('input',e=>{e.target.value=e.target.value.replace(/\D/g,'').slice(0,10)});
@@ -682,7 +683,7 @@ document.getElementById('cartForm').onsubmit=e=>{
  openModal('Account pending activation','Your order details are ready. Activate your account before you can submit a restaurant order.');
 };
 const range=document.getElementById('rentRange'),amt=document.getElementById('rentAmount');
-const rentMin=5000,rentStep=5000,rentMax=()=>activePlan==='tycoon'?1000000:500000;
+const rentMin=5000,rentStep=5000,rentMax=()=>window.impactraActivePlan==='tycoon'?1000000:500000;
 function setRentAmount(value){let v=Math.round(Number(value||rentMin)/rentStep)*rentStep;v=Math.max(rentMin,Math.min(rentMax(),v));amt.value=v;range.value=v}
 range.addEventListener('input',()=>setRentAmount(range.value));
 amt.addEventListener('input',()=>setRentAmount(amt.value));
@@ -693,26 +694,8 @@ const rentModal=document.getElementById('rentModalBack');
 function closeRentModal(){rentModal.classList.remove('open');rentModal.setAttribute('aria-hidden','true');document.body.classList.remove('rent-modal-open')}
 function showRentSubmitted(amount){const page=document.getElementById('rentPage');page.classList.add('submitted-state');document.getElementById('rentSubmittedAmount').textContent=fmtNaira(amount);document.getElementById('rentSubmitted').hidden=false;document.getElementById('rentForm').hidden=true;document.getElementById('rentModalAmount').textContent=fmtNaira(amount)}
 function addRentActivity(amount){const list=document.getElementById('activityList');if(!list)return;let row=document.getElementById('rentActivityRow');if(!row){row=document.createElement('div');row.className='activityrow';row.id='rentActivityRow';row.innerHTML='<div class="acticon"><svg viewBox="0 0 24 24"><path d="M4 7h16M6 7V4h12v3M6 7v13h12V7M9 11h6M9 15h6"/></svg></div><div class="acttext"><strong>Impactra Rent Relief</strong><small id="rentActivityAmount"></small></div><span class="status">PENDING</span>';list.prepend(row)}document.getElementById('rentActivityAmount').textContent=fmtNaira(amount)+' · Request submitted'}
-function restoreRentRequest(){try{const saved=JSON.parse(localStorage.getItem('impactraRentRequest')||'null');if(saved&&saved.status==='pending'){showRentSubmitted(saved.amount);addRentActivity(saved.amount)}}catch(err){}}
-restoreRentRequest();
-document.getElementById('rentForm').onsubmit=e=>{
- e.preventDefault();if(!e.target.reportValidity())return;
- const amount=Number(amt.value||0);if(amount<rentMin){toast('Choose a valid requested amount.');return}
- const form=e.target,submit=form.querySelector('button[type=submit]');submit.disabled=true;
- document.getElementById('rentCountdownView').hidden=false;document.getElementById('rentPendingView').hidden=true;
- rentModal.classList.add('open');rentModal.setAttribute('aria-hidden','false');document.body.classList.add('rent-modal-open');
- let seconds=10;document.getElementById('rentCountdown').textContent=seconds;
- const timer=setInterval(()=>{seconds--;document.getElementById('rentCountdown').textContent=seconds;if(seconds<=0){clearInterval(timer);
-  const request={amount,status:'pending',submittedAt:new Date().toISOString()};
-  try{localStorage.setItem('impactraRentRequest',JSON.stringify(request))}catch(err){}
-  showRentSubmitted(amount);addRentActivity(amount);
-  document.getElementById('rentCountdownView').hidden=true;document.getElementById('rentPendingView').hidden=false;
-  submit.disabled=false;
- }},1000);
- document.getElementById('rentGoHome').onclick=()=>{closeRentModal();go('home')};
-};
-document.getElementById('rentModalX').onclick=closeRentModal;
-const businessMin=5000,businessStep=5000,businessMax=()=>activePlan==='tycoon'?1000000:500000;
+// Rent relief submission and request restoration are handled by the Supabase integration below.
+const businessMin=5000,businessStep=5000,businessMax=()=>window.impactraActivePlan==='tycoon'?1000000:500000;
 const businessAmt=document.getElementById('businessAmount'),businessRange=document.getElementById('businessRange');
 function setBusinessAmount(value){let v=Math.round(Number(value||businessMin)/businessStep)*businessStep;v=Math.max(businessMin,Math.min(businessMax(),v));businessAmt.value=v;businessRange.value=v}
 businessRange.addEventListener('input',()=>setBusinessAmount(businessRange.value));businessAmt.addEventListener('input',()=>setBusinessAmount(businessAmt.value));businessAmt.addEventListener('change',()=>setBusinessAmount(businessAmt.value));
@@ -722,10 +705,7 @@ const businessModal=document.getElementById('businessModalBack');
 function closeBusinessModal(){businessModal.classList.remove('open');businessModal.setAttribute('aria-hidden','true');document.body.classList.remove('rent-modal-open')}
 function showBusinessSubmitted(amount){const page=document.getElementById('businessPage');page.classList.add('submitted-state');document.getElementById('businessSubmittedAmount').textContent=fmtNaira(amount);document.getElementById('businessSubmitted').hidden=false;document.getElementById('businessForm').hidden=true;document.getElementById('businessModalAmount').textContent=fmtNaira(amount)}
 function addBusinessActivity(amount){const list=document.getElementById('activityList');if(!list)return;let row=document.getElementById('businessActivityRow');if(!row){row=document.createElement('div');row.className='activityrow';row.id='businessActivityRow';row.innerHTML='<div class="acticon"><svg viewBox="0 0 24 24"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 10h2m2 0h2m-6 4h2m2 0h2"/></svg></div><div class="acttext"><strong>Business Empowerment</strong><small id="businessActivityAmount"></small></div><span class="status">PENDING</span>';list.prepend(row)}document.getElementById('businessActivityAmount').textContent=fmtNaira(amount)+' · Request submitted'}
-function restoreBusinessRequest(){try{const saved=JSON.parse(localStorage.getItem('impactraBusinessRequest')||'null');if(saved&&saved.status==='pending'){showBusinessSubmitted(saved.amount);addBusinessActivity(saved.amount)}}catch(err){}}
-restoreBusinessRequest();
-document.getElementById('businessForm').onsubmit=e=>{e.preventDefault();if(!e.target.reportValidity())return;const amount=Number(businessAmt.value||0);if(amount<businessMin){toast('Choose a valid requested amount.');return}const form=e.target,submit=form.querySelector('button[type=submit]');submit.disabled=true;document.getElementById('businessCountdownView').hidden=false;document.getElementById('businessPendingView').hidden=true;businessModal.classList.add('open');businessModal.setAttribute('aria-hidden','false');document.body.classList.add('rent-modal-open');let seconds=10;document.getElementById('businessCountdown').textContent=seconds;const timer=setInterval(()=>{seconds--;document.getElementById('businessCountdown').textContent=seconds;if(seconds<=0){clearInterval(timer);const request={amount,status:'pending',submittedAt:new Date().toISOString()};try{localStorage.setItem('impactraBusinessRequest',JSON.stringify(request))}catch(err){}showBusinessSubmitted(amount);addBusinessActivity(amount);document.getElementById('businessCountdownView').hidden=true;document.getElementById('businessPendingView').hidden=false;submit.disabled=false}},1000)};
-document.getElementById('businessGoHome').onclick=()=>{closeBusinessModal();go('home')};document.getElementById('businessModalX').onclick=closeBusinessModal;
+// Business application submission and restoration are handled by Supabase below.
 let slide=0;
 const slides=document.getElementById('slides'),dots=[...document.querySelectorAll('#dots button')],hero=document.getElementById('hero');
 function setSlide(n){
@@ -774,14 +754,14 @@ function renderProfile(profile,user){
  for(const [id,val] of [['profileEmail',email],['profilePhone',phone],['withdrawName',firstValue(profile,['account_name'])||full],['profileBank',profile.bank_name],['profileAccount',profile.account_number],['profileAccountName',profile.account_name],['withdrawBank',profile.bank_name],['withdrawAccount',profile.account_number]]){const el=$live(id);if(el&&val!==undefined&&val!==null)el.value=val;}
  const bank=profile.bank_name,acct=profile.account_number,acctName=profile.account_name;
  if(bank&&acct&&acctName){setText('bankSummaryName',acctName);setText('bankSummaryBank',bank);setText('bankSummaryNumber','••••••'+String(acct).slice(-4));const summary=$live('bankSummary'),editor=$live('bankEditor');if(summary)summary.hidden=false;if(editor)editor.hidden=true;}
- if(profile.profile_photo_url){renderProfilePhoto(profile.profile_photo_url,true);}
+ if(profile.profile_photo_url){renderProfilePhoto(profile.profile_photo_url,true);}else{const top=$live('topAvatarImage'),preview=$live('profilePhotoPreview');if(top){top.removeAttribute('src');top.hidden=true;}if(preview){preview.removeAttribute('src');preview.hidden=true;}const ti=$live('topAvatarInitial'),pi=$live('profilePhotoInitial');if(ti)ti.hidden=false;if(pi)pi.hidden=false;}
 }
 function renderActivation(profile,user){
  const state=String(profile.membership_status||'pending').toLowerCase();
  const active=['active','activated','approved','verified','paid'].includes(state);
  const plan=firstValue(profile,['selected_plan'])||user?.user_metadata?.selected_plan;
  const fee=firstValue(profile,['activation_fee','plan_fee','membership_fee','amount_due']);
- activePlan=String(plan||'magnate').toLowerCase().includes('tycoon')?'tycoon':'magnate';
+ activePlan=String(plan||'magnate').toLowerCase().includes('tycoon')?'tycoon':'magnate';window.impactraActivePlan=activePlan;
  updatePackageLimits();
  setText('activationPlanName',planLabel(plan));
  const benefits=$live('activationPlanDescription');
@@ -799,16 +779,33 @@ function renderActivation(profile,user){
 }
 function animateWalletBalance(from,to){const el=$live('balanceAmount');if(!el)return;const start=performance.now(),duration=950;function frame(now){const t=Math.min(1,(now-start)/duration),eased=1-Math.pow(1-t,3),v=from+(to-from)*eased;el.textContent=currentCurrency==='USD'&&Number.isFinite(usdPerNgn)&&usdPerNgn>0?money((v/(currencyRate||1))*usdPerNgn,'USD'):money(v,memberCurrency);if(t<1)requestAnimationFrame(frame);}requestAnimationFrame(frame);}
 function updatePackageLimits(){const cap=activePlan==='tycoon'?1000000:500000;for(const [inputId,rangeId,captionId] of [['rentAmount','rentRange','rentCap'],['businessAmount','businessRange','businessCap']]){const input=$live(inputId),range=$live(rangeId),caption=$live(captionId);let value=100000;if(input){input.min='5000';input.max=String(cap);value=Math.max(5000,Math.min(cap,Number(input.value)||100000));input.value=String(value);}if(range){range.min='5000';range.max=String(cap);range.step='5000';range.value=String(value);}if(caption)caption.textContent=(activePlan==='tycoon'?'Tycoon':'Magnate')+' plan request limit: '+money(cap,'NGN')+'.';}}
+
+function renderRecentActivities(){
+ const list=$live('activityList');if(!list)return;
+ list.innerHTML='';
+ const rows=[];
+ const created=impactraUser?.created_at||impactraProfile?.created_at;
+ if(created)rows.push({kind:'welcome',date:new Date(created),title:'Welcome to Impactra',detail:'Your member account has been created.',status:'NEW'});
+ walletRows.forEach(r=>rows.push({kind:'wallet',date:new Date(r.created_at||Date.now()),title:r.description||r.transaction_type||'Wallet activity',detail:new Date(r.created_at||Date.now()).toLocaleString(),status:(Number(r.amount)>=0?'+':'')+money(r.amount,r.currency_code||memberCurrency),symbol:symbolFor(r.currency_code||memberCurrency)}));
+ appRows.forEach(r=>rows.push({kind:'application',date:new Date(r.submitted_at||Date.now()),title:r.programme==='rent_relief'?'Impactra Rent Relief':'Business Empowerment',detail:money(r.requested_amount,r.currency_code)+' · '+(r.status==='approved'?'Request approved':'Request submitted'),status:String(r.status||'pending').toUpperCase(),symbol:r.programme==='rent_relief'?'R':'B'}));
+ withdrawalRows.forEach(r=>rows.push({kind:'withdrawal',date:new Date(r.created_at||Date.now()),title:'Withdrawal request',detail:money(r.amount,r.currency_code)+' · Withdrawal placed',status:String(r.status||'pending').toUpperCase(),symbol:'W'}));
+ rows.sort((a,b)=>b.date-a.date);
+ rows.slice(0,8).forEach(r=>{
+  const item=document.createElement('div');item.className='activityrow';
+  item.innerHTML='<div class="acticon"><span class="activity-symbol"></span></div><div class="acttext"><strong></strong><small></small></div><span class="status"></span>';
+  item.querySelector('.activity-symbol').textContent=r.kind==='wallet'?(r.symbol||'₦'):r.kind==='welcome'?'M':r.symbol;
+  item.querySelector('strong').textContent=r.title;item.querySelector('small').textContent=r.detail;item.querySelector('.status').textContent=r.status;
+  list.append(item);
+ });
+ if(!rows.length){const empty=document.createElement('div');empty.className='activityrow';empty.textContent='Your Impactra activities will appear here.';list.append(empty);}
+}
 function renderWallet(){
  const currencyRows=walletRows.filter(row=>String(row.currency_code||'NGN').toUpperCase()===memberCurrency);
- walletTotal=currencyRows.reduce((sum,row)=>sum+Number(row.amount||0),0);
+ const ledgerTotal=currencyRows.reduce((sum,row)=>sum+Number(row.amount||0),0);const reserved=withdrawalRows.filter(w=>['pending','approved'].includes(String(w.status||'pending').toLowerCase())&&String(w.currency_code||'NGN').toUpperCase()===memberCurrency).reduce((sum,w)=>sum+Number(w.amount||0),0);walletTotal=Math.max(0,ledgerTotal-reserved);
  const amount=$live('balanceAmount');if(amount){amount.dataset.ngn=String(walletTotal);if(previousWalletTotal===null||previousWalletTotal===walletTotal){renderBalanceCurrency();}else{animateWalletBalance(previousWalletTotal,walletTotal);}previousWalletTotal=walletTotal;}
  setText('withdrawBalance',money(walletTotal,memberCurrency));
- const list=$live('activityList');if(list){
-  const rows=[...walletRows].sort((a,b)=>new Date(b.created_at)-new Date(a.created_at)).slice(0,8);
-  const existing=list.querySelectorAll('[data-live-transaction]');existing.forEach(n=>n.remove());
-  rows.forEach(row=>{const item=document.createElement('div');item.className='activityrow';item.dataset.liveTransaction='1';const label=String(row.description||row.transaction_type||'Wallet activity');const date=row.created_at?new Date(row.created_at).toLocaleString():'';item.innerHTML='<div class="acticon"><span></span></div><div class="acttext"><strong></strong><small></small></div><span class="status"></span>';item.querySelector('.acticon span').textContent=symbolFor(row.currency_code||memberCurrency);item.querySelector('strong').textContent=label;item.querySelector('small').textContent=date;item.querySelector('.status').textContent=(Number(row.amount)>=0?'+':'')+money(row.amount,row.currency_code||memberCurrency);list.append(item);});
- }
+ renderRecentActivities();
+
 }
 function upsertProgrammeActivity(row){const list=$live('activityList');if(!list||!row)return;const isRent=row.programme==='rent_relief',id=isRent?'programme-rent-'+row.id:'programme-business-'+row.id;let item=document.getElementById(id);if(!item){item=document.createElement('div');item.className='activityrow';item.id=id;item.innerHTML='<div class="acticon"><span>↗</span></div><div class="acttext"><strong></strong><small></small></div><span class="status"></span>';list.prepend(item);}item.querySelector('strong').textContent=isRent?'Impactra Rent Relief':'Business Empowerment';item.querySelector('small').textContent=money(row.requested_amount,row.currency_code)+' · '+(row.status==='approved'?'Request approved':'Request submitted');item.querySelector('.status').textContent=String(row.status||'pending').toUpperCase();}
 function renderApplications(){
@@ -817,13 +814,13 @@ function renderApplications(){
  const biz=visibleApps.filter(x=>x.programme==='business_empowerment').sort((a,b)=>new Date(b.submitted_at)-new Date(a.submitted_at))[0];
  function show(kind,row){if(!row)return;const isRent=kind==='rent';const page=$live(isRent?'rentPage':'businessPage'),form=$live(isRent?'rentForm':'businessForm'),panel=$live(isRent?'rentSubmitted':'businessSubmitted');if(page)page.classList.add('submitted-state');if(form)form.hidden=true;if(panel)panel.hidden=false;setText(isRent?'rentSubmittedAmount':'businessSubmittedAmount',money(row.requested_amount,row.currency_code));const p=panel?.querySelector('p');if(p)p.textContent=(isRent?'Your Rent Relief request':'Your Business Empowerment request')+' of '+money(row.requested_amount,row.currency_code)+' is '+(row.status==='approved'?'approved. The amount has been added to your wallet.':'pending review. Your request is being checked.');const status=panel?.querySelector('.pending-status');if(status)status.innerHTML='<span></span> '+String(row.status||'pending').toUpperCase();upsertProgrammeActivity(row);}
  if(rent)show('rent',rent);else{$live('rentForm').hidden=false;$live('rentSubmitted').hidden=true;$live('rentPage').classList.remove('submitted-state');}
- if(biz)show('business',biz);else{$live('businessForm').hidden=false;$live('businessSubmitted').hidden=true;$live('businessPage').classList.remove('submitted-state');}
+ if(biz)show('business',biz);else{$live('businessForm').hidden=false;$live('businessSubmitted').hidden=true;$live('businessPage').classList.remove('submitted-state');}renderRecentActivities();
 }
 function renderWithdrawals(){
  const host=$live('withdrawHistory');if(!host)return;const first=$live('withdrawFirst'),locked=$live('withdrawLocked');
  if(withdrawalRows.length){if(first)first.hidden=true;if(locked)locked.hidden=false;}else{if(first)first.hidden=withdrawalRows.length>0;if(locked)locked.hidden=withdrawalRows.length===0;}
  if(!withdrawalRows.length){host.textContent='No withdrawal transactions yet.';return;}
- host.innerHTML='';withdrawalRows.forEach(row=>{const item=document.createElement('div');item.className='withdraw-history-item';const title=document.createElement('strong');title.textContent='Withdrawal request · '+String(row.status||'pending').toUpperCase();const detail=document.createElement('div');detail.textContent=money(row.amount,row.currency_code)+' · '+(row.bank_name||'Bank not set')+' · '+(row.account_number?'••••••'+String(row.account_number).slice(-4):'');const date=document.createElement('small');date.textContent=row.created_at?new Date(row.created_at).toLocaleString():'';item.append(title,detail,date);host.append(item);});
+ host.innerHTML='';withdrawalRows.forEach(row=>{const item=document.createElement('div');item.className='withdraw-history-item';const title=document.createElement('strong');title.textContent='Withdrawal request · '+String(row.status||'pending').toUpperCase();const detail=document.createElement('div');detail.textContent=money(row.amount,row.currency_code)+' · '+(row.bank_name||'Bank not set')+' · '+(row.account_number?'••••••'+String(row.account_number).slice(-4):'');const date=document.createElement('small');date.textContent=row.created_at?new Date(row.created_at).toLocaleString():'';item.append(title,detail,date);host.append(item);});renderRecentActivities();
 }
 async function fetchMemberData(){
  if(!impactraUser)return;
@@ -845,7 +842,7 @@ async function resumePendingApprovals(){
  for(const app of appRows.filter(x=>x.status==='pending')){
   if(approvalInFlight.has(app.id))continue;approvalInFlight.add(app.id);
   const delay=Math.max(350,new Date(app.submitted_at).getTime()+10350-Date.now());
-  setTimeout(async()=>{try{const {error}=await impactraSB.rpc('complete_application_approval',{p_application_id:app.id});if(error)throw error;await fetchMemberData();}catch(err){console.warn('Pending application approval:',err.message||err);}finally{approvalInFlight.delete(app.id);}},delay);
+  setTimeout(async()=>{try{const {error}=await impactraSB.rpc('complete_application_approval',{p_application_id:app.id});if(error){if(error.code==='PGRST202'||/schema cache|could not find the function/i.test(error.message||''))throw new Error('Run NOTIFY pgrst, \'reload schema\'; in Supabase SQL Editor to refresh the function cache.');throw error;}await fetchMemberData();}catch(err){console.warn('Pending application approval:',err.message||err);}finally{approvalInFlight.delete(app.id);}},delay);
  }
 }
 async function loadImpactraMember(){
@@ -900,7 +897,7 @@ async function submitProgramme(form,programme,amount){
   // SQL requires ten seconds since submission; retry briefly at the boundary.
   await wait(350);
   let rpcResult,errorRpc;for(let attempt=0;attempt<8;attempt++){const rpc=await impactraSB.rpc('complete_application_approval',{p_application_id:data.id});rpcResult=rpc.data;errorRpc=rpc.error;if(!errorRpc)break;await wait(900);}
-  if(errorRpc)throw errorRpc;
+  if(errorRpc){if(errorRpc.code==='PGRST202'||/schema cache|could not find the function/i.test(errorRpc.message||''))throw new Error('Supabase cannot see complete_application_approval yet. Run: NOTIFY pgrst, \'reload schema\'; in the Supabase SQL Editor, then refresh this dashboard. Your request is safely saved as pending.');throw errorRpc;}
   await fetchMemberData();
  }catch(err){console.error(err);toast(err.message||'Your request is saved and remains pending review.');await fetchMemberData();}
  finally{approvalInFlight.delete(data.id);if(submit)submit.disabled=false;}
