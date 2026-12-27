@@ -140,7 +140,7 @@ main{width:min(100% - 32px,650px);margin:48px auto 76px}
 <div class="field"><label for="email">Email address</label><input id="email" type="email" autocomplete="email" placeholder="you@example.com" required></div>
 <div class="field"><label for="phone">Phone number</label><input id="phone" type="tel" autocomplete="tel" placeholder="+234..." required></div>
 <div class="field full"><label for="country">Country</label><select id="country" required><option value="">Select your country</option></select></div>
-<div class="field"><label for="password">Password</label><div class="password"><input id="password" type="password" autocomplete="new-password" placeholder="At least 8 characters" required><button class="eye" type="button" data-eye="password" aria-label="Show password">◉</button></div></div>
+<div class="field"><label for="password">Password</label><div class="password"><input id="password" type="password" autocomplete="new-password" placeholder="At least 6 characters" required><button class="eye" type="button" data-eye="password" aria-label="Show password">◉</button></div></div>
 <div class="field"><label for="confirmPassword">Confirm password</label><div class="password"><input id="confirmPassword" type="password" autocomplete="new-password" placeholder="Repeat password" required><button class="eye" type="button" data-eye="confirmPassword" aria-label="Show password">◉</button></div></div>
 <div class="field full"><label for="reason">Reason for signing up</label><select id="reason" required><option value="">Choose what interests you</option><option>Cooking dishes / Food rewards</option><option>Rent relief</option><option>Scholarship application</option><option>Bills assistance</option><option>Order food from restaurants</option><option>Financial assistance</option><option>Hospitality</option></select></div>
 </div>
@@ -228,8 +228,8 @@ const signupTab=$("signupTab"),signinTab=$("signinTab"),signupPanel=$("signupPan
 function setTab(which){const up=which==="signup";signupTab.classList.toggle("active",up);signinTab.classList.toggle("active",!up);signupPanel.classList.toggle("active",up);signinPanel.classList.toggle("active",!up);$("signupMessage").textContent="";$("signinMessage").textContent="";}
 signupTab.addEventListener("click",()=>setTab("signup"));signinTab.addEventListener("click",()=>setTab("signin"));
 document.querySelectorAll("[data-eye]").forEach(btn=>btn.addEventListener("click",()=>{const field=$(btn.dataset.eye);field.type=field.type==="password"?"text":"password";btn.setAttribute("aria-label",field.type==="password"?"Show password":"Hide password");}));
-const countries=["Afghanistan","Albania","Algeria","Argentina","Australia","Austria","Bangladesh","Belgium","Benin","Botswana","Brazil","Cameroon","Canada","China","Colombia","Côte d’Ivoire","Denmark","Egypt","Ethiopia","Finland","France","Germany","Ghana","India","Indonesia","Ireland","Israel","Italy","Jamaica","Japan","Kenya","Malaysia","Mexico","Morocco","Netherlands","New Zealand","Niger","Nigeria","Norway","Pakistan","Philippines","Poland","Portugal","Rwanda","Saudi Arabia","Senegal","Sierra Leone","Singapore","South Africa","South Korea","Spain","Sweden","Switzerland","Tanzania","Togo","Turkey","Uganda","United Arab Emirates","United Kingdom","United States","Zambia","Zimbabwe"];
-countries.sort((a,b)=>a.localeCompare(b)).forEach(c=>{const o=document.createElement("option");o.value=c;o.textContent=c;$("country").append(o);});
+const countries=["Nigeria","Kenya","Ghana","Cameroon","Uganda","South Africa","Côte d’Ivoire","Sierra Leone","United States","United Kingdom","Canada","Other"];
+countries.forEach(c=>{const o=document.createElement("option");o.value=c;o.textContent=c;$("country").append(o);});
 const formatNaira=n=>new Intl.NumberFormat("en-NG",{style:"currency",currency:"NGN",maximumFractionDigits:0}).format(n);
 if(MEMBER_PLAN_PRICE)$("memberPrice").textContent=formatNaira(MEMBER_PLAN_PRICE);
 if(TYCOON_PLAN_PRICE)$("tycoonPrice").textContent=formatNaira(TYCOON_PLAN_PRICE);
@@ -242,7 +242,7 @@ async function getSupabase(){
 function setBusy(button,busy,label){button.disabled=busy;button.textContent=busy?"Please wait…":label;}
 function showOverlay(title,text,success=false){$("modalTitle").textContent=title;$("modalText").textContent=text;$("modal").classList.toggle("success",success);$("continueButton").style.display=success?"block":"none";$("overlay").classList.toggle("loading",!success);$("overlay").classList.add("show");}
 function hideOverlay(){$("overlay").classList.remove("show");}
-function errorText(error){const m=(error?.message||"Something went wrong. Please try again.").toLowerCase();if(m.includes("already registered")||m.includes("already been registered"))return "This email address is already registered. Please sign in.";if(m.includes("invalid login credentials"))return "Incorrect email/phone number or password.";if(m.includes("password")&&m.includes("at least"))return "Password must contain at least 8 characters.";if(m.includes("email"))return "Please enter a valid email address.";return error?.message||"Unable to complete your request. Please try again.";}
+function errorText(error){const m=(error?.message||"Something went wrong. Please try again.").toLowerCase();if(m.includes("already registered")||m.includes("already been registered"))return "This email address is already registered. Please sign in.";if(m.includes("invalid login credentials"))return "Incorrect email/phone number or password.";if(m.includes("password")&&m.includes("at least"))return "Password must contain at least 6 characters.";if(m.includes("email"))return "Please enter a valid email address.";return error?.message||"Unable to complete your request. Please try again.";}
 $("signupForm").addEventListener("submit",async e=>{
  e.preventDefault();
  const msg=$("signupMessage"),btn=$("signupButton");
@@ -250,7 +250,7 @@ $("signupForm").addEventListener("submit",async e=>{
  const full_name=$("fullName").value.trim(),email=$("email").value.trim().toLowerCase(),phone=$("phone").value.trim(),country=$("country").value,password=$("password").value,confirm=$("confirmPassword").value,reason=$("reason").value;
  if(!full_name||!email||!phone||!country||!password||!confirm||!reason)return msg.textContent="Please complete every field.";
  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))return msg.textContent="Enter a valid email address.";
- if(password.length<8)return msg.textContent="Password must be at least 8 characters.";
+ if(password.length<6)return msg.textContent="Password must be at least 6 characters.";
  if(password!==confirm)return msg.textContent="Your passwords do not match.";
  if(!$("agree").checked)return msg.textContent="Please agree to the Privacy Policy and Terms & Conditions.";
 
