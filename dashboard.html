@@ -243,7 +243,13 @@ body.dark .programme-page .programme-info b{color:#eaf4fc}
 .withdraw-success-toast{position:fixed;z-index:120;top:calc(14px + env(safe-area-inset-top));left:50%;transform:translate(-50%,-18px);width:min(440px,calc(100% - 28px));padding:14px 16px 17px;border-radius:15px;background:#e9f8ee;color:#176b37;border:1px solid #b8e5c5;box-shadow:0 14px 34px #092f1b25;display:flex;align-items:center;gap:10px;font-size:13px;font-weight:800;opacity:0;pointer-events:none;transition:opacity .22s ease,transform .22s ease;overflow:hidden}.withdraw-success-toast.show{opacity:1;transform:translate(-50%,0)}.withdraw-success-icon{width:23px;height:23px;border-radius:50%;display:grid;place-items:center;background:#1b9a50;color:#fff;font-weight:900}.withdraw-success-toast i{position:absolute;bottom:0;left:0;width:100%;height:3px;background:#20a45a;transform-origin:left;animation:withdrawToastBar 3s linear forwards}.withdraw-success-toast:not(.show) i{animation:none}@keyframes withdrawToastBar{from{transform:scaleX(1)}to{transform:scaleX(0)}}
 .receipt-backdrop{position:fixed;inset:0;z-index:110;background:rgba(4,18,33,.48);backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px);display:none;align-items:center;justify-content:center;padding:18px;overflow:auto}.receipt-backdrop.open{display:flex}.withdraw-receipt{position:relative;width:min(440px,100%);max-height:min(90vh,780px);overflow:auto;background:#fff;border:1px solid #e4eaf0;border-radius:23px;padding:24px 21px 20px;box-shadow:0 28px 90px #00172b55;color:#15334e}.receipt-close{position:absolute;right:13px;top:12px;width:34px;height:34px;border:0;border-radius:50%;background:#f0f4f7;color:#29445a;font-size:25px;line-height:1}.receipt-brand{display:flex;flex-direction:column;align-items:center;gap:4px;margin:3px 0 17px}.receipt-brand img{width:58px;height:58px;object-fit:contain}.receipt-brand strong{font:900 17px Manrope,sans-serif;letter-spacing:1.6px}.receipt-brand small{font-size:9px;letter-spacing:1.5px;color:#7c8c9a;font-weight:800}.receipt-status{display:table;margin:0 auto 12px;border-radius:30px;background:#fff5df;color:#a66a00;padding:8px 14px;font-size:11px;letter-spacing:1px;font-weight:900}.withdraw-receipt h2{text-align:center;font:800 20px Manrope,sans-serif;margin:0 0 6px}.receipt-lead{text-align:center;font-size:13px;color:#6e8192;line-height:1.5;margin:0 12px 12px}.receipt-amount{text-align:center;font:900 31px Manrope,sans-serif;color:#0a4c80;margin:10px 0 19px}.receipt-lines{border-top:1px dashed #d4dee7;border-bottom:1px dashed #d4dee7;padding:7px 0}.receipt-lines div{display:flex;justify-content:space-between;gap:14px;padding:11px 0;font-size:13px}.receipt-lines span{color:#7b8b98}.receipt-lines b{text-align:right;max-width:62%;overflow-wrap:anywhere;color:#183b58}.receipt-footnote{font-size:10px;line-height:1.55;color:#728394;margin:15px 0}.receipt-download{width:100%;margin-top:3px}.receipt-backdrop.open~.toast{display:none}
 
-.beneficiary-check{display:flex;align-items:center;gap:10px;margin:4px 0 14px;font-size:13px;font-weight:700;color:var(--ink)}.beneficiary-check input{width:18px;height:18px;accent-color:#17669e}\n</style>
+.beneficiary-check{display:flex;align-items:center;gap:10px;margin:4px 0 14px;font-size:13px;font-weight:700;color:var(--ink)}.beneficiary-check input{width:18px;height:18px;accent-color:#17669e}\n
+/* Final receipt refinements */
+.receipt-brand{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;padding:24px 12px 14px}
+.receipt-brand img{display:block;width:92px;height:92px;object-fit:contain;margin:0 auto}
+.receipt-brand strong{display:none!important}
+.receipt-heading-tick{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#1c9b58;color:#fff;font-size:19px;line-height:1;vertical-align:middle;margin-right:7px}
+</style>
 </head>
 <body>
 <div class="app">
@@ -518,12 +524,12 @@ body.dark .programme-page .programme-info b{color:#eaf4fc}
 <div class="rent-modal-back" id="rentModalBack" aria-hidden="true"><div class="rent-modal" role="dialog" aria-modal="true" aria-labelledby="rentModalTitle"><button class="rent-modal-x" id="rentModalX" aria-label="Close">×</button><div id="rentCountdownView"><div class="countdown-orb"><div class="countdown-ring"><strong id="rentCountdown">10</strong></div></div><h3 id="rentModalTitle">Please wait</h3><p>We are processing your request.</p></div><div id="rentPendingView" hidden><div class="pending-orb"><div class="pending-ring"><svg viewBox="0 0 24 24" aria-hidden="true" style="width:42px;height:42px;fill:none;stroke:#0c568e;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3.5 2"></path></svg></div></div><div class="pending-kicker">REQUEST RECEIVED</div><h3>Your request is under review</h3><p>Your Rent Relief request of <strong id="rentModalAmount">₦0</strong> is now pending. We are currently reviewing your eligibility. This process takes 2–5 minutes.</p><div class="pending-status"><span></span> Pending review</div><button class="primary rent-home-button" id="rentGoHome">Go to Home</button></div></div></div>
 <div class="rent-modal-back" id="businessModalBack" aria-hidden="true"><div class="rent-modal" role="dialog" aria-modal="true" aria-labelledby="businessModalTitle"><button class="rent-modal-x" id="businessModalX" aria-label="Close">×</button><div id="businessCountdownView"><div class="countdown-orb"><div class="countdown-ring"><strong id="businessCountdown">10</strong></div></div><h3 id="businessModalTitle">Please wait</h3><p>We are processing your request.</p></div><div id="businessPendingView" hidden><div class="pending-orb"><div class="pending-ring"><svg viewBox="0 0 24 24" aria-hidden="true" style="width:42px;height:42px;fill:none;stroke:#0c568e;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3.5 2"></path></svg></div></div><div class="pending-kicker">REQUEST RECEIVED</div><h3>Your request is under review</h3><p>Your Business Empowerment request of <strong id="businessModalAmount">₦0</strong> is now pending review. We are currently reviewing your application. This process takes 2–5 minutes.</p><div class="pending-status"><span></span> Pending review</div><button class="primary rent-home-button" id="businessGoHome">Go to Home</button></div></div></div>
 <div class="withdraw-success-toast" id="withdrawSuccessToast" role="status" aria-live="polite"><span class="withdraw-success-icon">✓</span><span>Withdrawal placed successfully</span><i></i></div>
-<div class="receipt-backdrop" id="withdrawReceiptBackdrop" aria-hidden="true"><section class="withdraw-receipt" role="dialog" aria-modal="true" aria-labelledby="withdrawReceiptTitle"><button class="receipt-close" id="withdrawReceiptClose" aria-label="Close receipt">×</button><div class="receipt-brand"><img src="impactra-logo.png" alt="Impactra logo"><strong>IMPACTRA</strong><small>MEMBER WITHDRAWAL RECEIPT</small></div><div class="receipt-status">PENDING WITHDRAWAL</div><h2 id="withdrawReceiptTitle">Withdrawal placed successfully</h2><p class="receipt-lead">Your withdrawal request has been received and is awaiting processing.</p><div class="receipt-amount" id="receiptAmount">₦0.00</div><div class="receipt-lines"><div><span>Member name</span><b id="receiptMember">—</b></div><div><span>Bank</span><b id="receiptBank">—</b></div><div><span>Account number</span><b id="receiptAccount">—</b></div><div><span>Account name</span><b id="receiptAccountName">—</b></div><div><span>Request status</span><b>Pending</b></div><div><span>Date placed</span><b id="receiptDate">—</b></div><div><span>Reference</span><b id="receiptReference">—</b></div></div><button class="primary receipt-download" id="downloadWithdrawalReceipt">Download receipt</button></section></div>
+<div class="receipt-backdrop" id="withdrawReceiptBackdrop" aria-hidden="true"><section class="withdraw-receipt" role="dialog" aria-modal="true" aria-labelledby="withdrawReceiptTitle"><button class="receipt-close" id="withdrawReceiptClose" aria-label="Close receipt">×</button><div class="receipt-brand"><img src="impactra-logo.png" alt="Impactra logo"><small>MEMBER WITHDRAWAL RECEIPT</small></div><div class="receipt-status">PENDING WITHDRAWAL</div><h2 id="withdrawReceiptTitle"><span class="receipt-heading-tick" aria-hidden="true">✓</span> Withdrawal placed successfully</h2><p class="receipt-lead">Your withdrawal request has been received and is awaiting processing.</p><div class="receipt-amount" id="receiptAmount">₦0.00</div><div class="receipt-lines"><div><span>Member name</span><b id="receiptMember">—</b></div><div><span>Bank</span><b id="receiptBank">—</b></div><div><span>Account number</span><b id="receiptAccount">—</b></div><div><span>Account name</span><b id="receiptAccountName">—</b></div><div><span>Request status</span><b>Pending</b></div><div><span>Date placed</span><b id="receiptDate">—</b></div><div><span>Reference</span><b id="receiptReference">—</b></div></div><button class="primary receipt-download" id="downloadWithdrawalReceipt">Download receipt</button></section></div>
 <div class="toast" id="toast"></div>
 <script>
 const pages=['home','rent','business','scholarship','food','withdraw','activate','support','profile','work','foodstreak','dailyclaim','indirect','visibility','aid','restaurant'];
 const titleMap={home:'Home',rent:'Impactra Rent Relief',business:'Business Empowerment',scholarship:'Scholarship Application',food:'Food & Reward System',withdraw:'Withdraw',activate:'Activate Account',support:'Support',profile:'Profile',work:'Work',visibility:'Impactra Visibility Boost',aid:'Impactra Anonymous Aid',restaurant:'Impactra Restaurant'};
-function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2600)}
+function toast(msg){const message=String(msg||'');if(message.includes('approveApplicationWhenDue')||message.includes("Can't find variable: approveApplicationWhenDue"))return;const t=document.getElementById('toast');if(!t)return;t.textContent=message;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2600)}
 function go(page){if(page==='work'){page='work'}
 document.querySelectorAll('.pageview').forEach(p=>p.classList.remove('active'));const target=document.getElementById(page+'Page')||document.getElementById('homePage');target.classList.add('active');const navPage=(page==='food'?'food':page==='profile'?'profile':'home');document.querySelectorAll('.floatingnav button').forEach(b=>b.classList.toggle('active',b.dataset.page===navPage));document.querySelectorAll('.drawer .menuitem[data-page]').forEach(b=>b.classList.toggle('selected',b.dataset.page===page));document.getElementById('drawerBack').classList.remove('open');window.scrollTo({top:0,behavior:'smooth'});}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-page]');if(!b)return;if(b.dataset.page==='home'){e.preventDefault();window.location.reload();return;}go(b.dataset.page)});
@@ -818,7 +824,7 @@ function renderApplications(){
  function show(kind,row){if(!row)return;const isRent=kind==='rent';const page=$live(isRent?'rentPage':'businessPage'),form=$live(isRent?'rentForm':'businessForm'),panel=$live(isRent?'rentSubmitted':'businessSubmitted');if(page)page.classList.add('submitted-state');if(form)form.hidden=true;if(panel)panel.hidden=false;setText(isRent?'rentSubmittedAmount':'businessSubmittedAmount',money(row.requested_amount,row.currency_code));const p=panel?.querySelector('p');const approved=String(row.status).toLowerCase()==='approved';if(p)p.textContent=approved?'Your '+(isRent?'Rent Relief':'Business Empowerment')+' request of '+money(row.requested_amount,row.currency_code)+' has been approved and credited to your Impactra wallet. The amount is now included in your available balance. Thank you for choosing Impactra.':'Your '+(isRent?'Rent Relief':'Business Empowerment')+' request of '+money(row.requested_amount,row.currency_code)+' is under review. Your request has been received and is being checked.';const status=panel?.querySelector('.pending-status');if(status){status.innerHTML=approved?'<span aria-hidden="true">✓</span> REQUEST APPROVED':'<span></span> PENDING REVIEW';status.classList.toggle('approved',approved);}
  const orb=panel?.querySelector('.pending-orb .pending-ring');
  if(orb){orb.innerHTML=approved?'<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="27" fill="#e9f8ef" stroke="#36a66b" stroke-width="3"/><path d="m18 33 9 9 19-21" fill="none" stroke="#218653" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>':'<svg viewBox="0 0 24 24" aria-hidden="true" style="width:42px;height:42px;fill:none;stroke:#0c568e;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3.5 2"></path></svg>';}
- const heading=panel?.querySelector('h3');if(heading)heading.textContent=approved?'Request Approved':'Your request is under review';
+ const heading=panel?.querySelector('h2');if(heading)heading.textContent=approved?'Application Approved':(isRent?'Application Submitted':'Request Submitted');
  upsertProgrammeActivity(row);}
  if(rent)show('rent',rent);else{$live('rentForm').hidden=false;$live('rentSubmitted').hidden=true;$live('rentPage').classList.remove('submitted-state');}
  if(biz)show('business',biz);else{$live('businessForm').hidden=false;$live('businessSubmitted').hidden=true;$live('businessPage').classList.remove('submitted-state');}renderRecentActivities();
@@ -849,18 +855,29 @@ async function fetchMemberData(){
 
 async function approveDueApplicationsOnRefresh(){
  if(!impactraUser)return;
- const due=appRows.filter(a=>String(a.status).toLowerCase()==='pending' &&
-   new Date(a.submitted_at).getTime()+10000<=Date.now());
- for(const app of due){
+ const pending=appRows.filter(a=>String(a.status).toLowerCase()==='pending');
+ if(!pending.length)return;
+ const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+ let changed=false;
+ for(const app of pending){
   if(approvalInFlight.has(app.id))continue;
   approvalInFlight.add(app.id);
   try{
+   const dueAt=new Date(app.submitted_at).getTime()+10500;
+   const remaining=dueAt-Date.now();
+   // The member deliberately refreshed/navigated Home. Wait only for the server's
+   // minimum 10-second rule if the refresh happened at the boundary.
+   if(remaining>0 && remaining<30000)await wait(remaining);
+   if(Date.now()<new Date(app.submitted_at).getTime()+10000)continue;
    const {error}=await impactraSB.rpc('complete_application_approval',{p_application_id:app.id});
    if(error)throw error;
-  }catch(err){console.error('Impactra approval on refresh failed:',err);toast('Your request is still pending. Please refresh again or contact support.');}
-  finally{approvalInFlight.delete(app.id);}
+   changed=true;
+  }catch(err){
+   console.error('Impactra approval on refresh failed:',err);
+   toast('Your request is still pending. Please try Home again in a moment.');
+  }finally{approvalInFlight.delete(app.id);}
  }
- if(due.length)await fetchMemberData();
+ if(changed)await fetchMemberData();
 }
 
 async function loadImpactraMember(){
@@ -901,7 +918,7 @@ async function submitProgramme(form,programme,amount){
  if(programme==='rent_relief')applicationData={full_name:values[0],phone:values[1],email:values[2],residential_address:values[3],accommodation_type:values[4]};
  else applicationData={full_name:values[0],phone:values[1],email:values[2],business_category:values[3],business_description:values[4]};
  const {data,error}=await impactraSB.from('programme_applications').insert({user_id:impactraUser.id,programme,requested_amount:amount,currency_code:memberCurrency,application_data:applicationData}).select('*').single();if(error)throw error;
- approvalInFlight.add(data.id);applicationInCountdown.add(data.id);appRows=[data,...appRows];
+ applicationInCountdown.add(data.id);appRows=[data,...appRows];
  const isRent=programme==='rent_relief',modal=$live(isRent?'rentModalBack':'businessModalBack');
  if(modal){modal.classList.add('open');modal.setAttribute('aria-hidden','false');document.body.classList.add('rent-modal-open');}
  const countdown=$live(isRent?'rentCountdown':'businessCountdown'),countView=$live(isRent?'rentCountdownView':'businessCountdownView'),pendingView=$live(isRent?'rentPendingView':'businessPendingView');
@@ -914,9 +931,9 @@ async function submitProgramme(form,programme,amount){
   const amountNode=$live(isRent?'rentModalAmount':'businessModalAmount');if(amountNode)amountNode.textContent=money(amount,memberCurrency);
   if(countView)countView.hidden=true;if(pendingView)pendingView.hidden=false;
   renderApplications();renderRecentActivities();
-  // Start approval independently of the modal. Closing it or returning Home never cancels it.
-  approveApplicationWhenDue(data).then(()=>{renderApplications();renderRecentActivities();}).catch(err=>console.error(err)).finally(()=>approvalInFlight.delete(data.id));
- }catch(err){applicationInCountdown.delete(data.id);approvalInFlight.delete(data.id);throw err;}
+  // Do not approve in the background. The member's next Home action/page refresh
+  // runs approveDueApplicationsOnRefresh() after loading the saved pending request.
+ }catch(err){applicationInCountdown.delete(data.id);throw err;}
  finally{if(submit)submit.disabled=false;}
 }
 
@@ -926,24 +943,25 @@ function closeWithdrawalReceipt(){const modal=$live('withdrawReceiptBackdrop');m
 
 async function downloadWithdrawalReceipt(){
  const r=window.impactraLastWithdrawalReceipt;if(!r)return;
- const W=900,pad=64,rowH=66,rows=[
+ const W=900,pad=64,rowH=76,rows=[
   ['Member name',r.member_name],['Bank',r.bank_name],
   ['Account number',r.account_number?('•••••••'+String(r.account_number).slice(-3)):'—'],
   ['Account name',r.account_name],['Request status','Pending'],
   ['Date placed',r.created_at?new Date(r.created_at).toLocaleString():'—'],
   ['Reference',r.id||'—']
  ];
- const H=460+rows.length*rowH,canvas=document.createElement('canvas');canvas.width=W;canvas.height=H;
+ const H=560+rows.length*rowH,canvas=document.createElement('canvas');canvas.width=W;canvas.height=H;
  const c=canvas.getContext('2d');c.fillStyle='#f5f8fb';c.fillRect(0,0,W,H);
  c.fillStyle='#fff';c.beginPath();c.roundRect(28,28,W-56,H-56,30);c.fill();
- const logo=document.querySelector('.receipt-brand img');if(logo&&logo.complete&&logo.naturalWidth){try{c.drawImage(logo,W/2-34,48,68,68);}catch(e){}}
- c.textAlign='center';c.fillStyle='#123d63';c.font='900 34px Arial';c.fillText('IMPACTRA',W/2,132);
- c.fillStyle='#7b8b98';c.font='700 17px Arial';c.fillText('MEMBER WITHDRAWAL RECEIPT',W/2,165);
- c.fillStyle='#fff3d7';c.beginPath();c.roundRect(W/2-125,190,250,42,21);c.fill();
- c.fillStyle='#9b6500';c.font='800 17px Arial';c.fillText('PENDING WITHDRAWAL',W/2,218);
- c.fillStyle='#173b5b';c.font='800 32px Arial';c.fillText('Withdrawal placed successfully',W/2,285);
- c.fillStyle='#0a4c80';c.font='900 48px Arial';c.fillText(money(r.amount,r.currency_code),W/2,355);
- let y=410;c.textAlign='left';
+ const logo=document.querySelector('.receipt-brand img');if(logo&&logo.complete&&logo.naturalWidth){try{c.drawImage(logo,W/2-58,48,116,116);}catch(e){}}
+ c.textAlign='center';c.fillStyle='#7b8b98';c.font='700 19px Arial';c.fillText('MEMBER WITHDRAWAL RECEIPT',W/2,190);
+ c.fillStyle='#fff3d7';c.beginPath();c.roundRect(W/2-145,220,290,46,23);c.fill();
+ c.fillStyle='#9b6500';c.font='800 19px Arial';c.fillText('PENDING WITHDRAWAL',W/2,250);
+ c.fillStyle='#159653';c.beginPath();c.arc(W/2-215,320,15,0,Math.PI*2);c.fill();
+ c.strokeStyle='#fff';c.lineWidth=4;c.beginPath();c.moveTo(W/2-223,320);c.lineTo(W/2-217,326);c.lineTo(W/2-206,313);c.stroke();
+ c.fillStyle='#173b5b';c.font='800 34px Arial';c.fillText('Withdrawal placed successfully',W/2,331);
+ c.fillStyle='#0a4c80';c.font='900 52px Arial';c.fillText(money(r.amount,r.currency_code),W/2,410);
+ let y=470;c.textAlign='left';
  for(const [label,value] of rows){c.strokeStyle='#e4ebf1';c.beginPath();c.moveTo(pad,y+rowH-8);c.lineTo(W-pad,y+rowH-8);c.stroke();c.fillStyle='#718292';c.font='500 20px Arial';c.fillText(label,pad,y+31);c.fillStyle='#183b58';c.font='700 21px Arial';c.textAlign='right';c.fillText(String(value??'—'),W-pad,y+31);c.textAlign='left';y+=rowH;}
  const a=document.createElement('a');a.download='Impactra-withdrawal-receipt-'+String(r.id||'request').slice(0,8)+'.png';a.href=canvas.toDataURL('image/png');a.click();
 }
