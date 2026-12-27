@@ -46,7 +46,7 @@ main{padding:17px 17px 25px}.notice{display:flex;align-items:center;gap:10px;pad
 .pending-kicker{font-size:10px;font-weight:900;letter-spacing:2px;color:#7390a9}
 .rent-submitted h2{color:#123e68;font:800 23px Manrope;margin:8px 0}
 .rent-submitted p{font-size:13px;line-height:1.65;color:#788594}
-.pending-status{display:inline-flex;align-items:center;gap:8px;background:#fff3d7;color:#86601b;border:1px solid #f0d99e;border-radius:30px;padding:9px 15px;font-size:12px;font-weight:800;margin-top:10px}
+.pending-status.approved{background:#e8f8ee;color:#187443;border-color:#b9e6ca}.pending-status{display:inline-flex;align-items:center;gap:8px;background:#fff3d7;color:#86601b;border:1px solid #f0d99e;border-radius:30px;padding:9px 15px;font-size:12px;font-weight:800;margin-top:10px}
 .pending-status span{width:9px;height:9px;border-radius:50%;background:#e5a32e;box-shadow:0 0 0 4px #e5a32e22}
 .rent-modal-back{position:fixed;inset:0;z-index:120;display:none;align-items:center;justify-content:center;padding:20px;background:#07182bd9;backdrop-filter:blur(9px)}
 .rent-modal-back.open{display:flex} body.rent-modal-open{overflow:hidden}
@@ -154,7 +154,7 @@ body.dark .drawer .menuitem.selected .menuicon{color:#9bd7ff;background:rgba(64,
 .bank-summary-copy strong{font-size:13px;color:var(--ink)}.bank-summary-copy span{font-size:11px;color:var(--muted)}.bank-summary-copy small{font-size:11px;letter-spacing:1px;color:var(--muted)}
 .edit-bank-btn{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:#fff;color:var(--navy);display:grid;place-items:center;cursor:pointer;flex:none}
 .edit-bank-btn svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.bank-api-note{font-size:10px;color:var(--muted);line-height:1.5;margin:12px 0 0}
+.bank-api-note{display:none!important}#saveBankDetails{margin-top:18px!important}
 #bankSummary[hidden],#bankEditor[hidden]{display:none!important}
 body.dark .bank-summary{background:#10283e;border-color:#29445c}body.dark .bank-summary-icon{background:#183c59;color:#d8eaff}body.dark .edit-bank-btn{background:#10283e;border-color:#29445c;color:#e7f0f7}
 
@@ -480,7 +480,7 @@ body.dark .programme-page .programme-info b{color:#eaf4fc}
  <div class="panel profile-details-panel"><div class="profile-section-heading"><h3>Personal details</h3><span class="profile-status" id="profileSaveStatus">Your details</span></div><div class="formgrid"><div class="field"><label>Full name</label><input id="profileName" placeholder="Full name" autocomplete="name"></div><div class="field"><label>Email address</label><input id="profileEmail" type="email" placeholder="Email address" autocomplete="email"></div><div class="field"><label>Phone number</label><input id="profilePhone" type="tel" placeholder="Phone number" autocomplete="tel"></div></div><button class="primary profile-save-main" id="saveProfile">Save profile</button></div>
  <div class="panel bank-panel"><div class="profile-section-heading"><div><h3>Bank account details</h3><p class="bank-intro">Save your preferred account for withdrawals.</p></div></div>
   <div id="bankSummary" class="bank-summary" hidden><div class="bank-summary-icon">₦</div><div class="bank-summary-copy"><strong id="bankSummaryName">Account name</strong><span id="bankSummaryBank">Bank name</span><small id="bankSummaryNumber">••••••••••</small></div><button type="button" class="edit-bank-btn" id="editBankBtn" aria-label="Edit bank details" title="Edit bank details"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 5 5 5M4 20l4.2-.8L19 8.4a2.1 2.1 0 0 0-3-3L5.2 16.2 4 20Z"/></svg></button></div>
-  <div id="bankEditor"><div class="formgrid"><div class="field"><label>Bank</label><select id="profileBank"><option value="">Select bank</option><option>Access Bank</option><option>First Bank</option><option>GTBank</option><option>UBA</option><option>Zenith Bank</option><option>Fidelity Bank</option><option>Opay</option><option>Palmpay</option><option>Moniepoint</option><option>Other</option></select></div><div class="field"><label>Account number</label><input id="profileAccount" inputmode="numeric" maxlength="10" placeholder="10-digit account number"></div><div class="field"><label>Account name</label><input id="profileAccountName" placeholder="Account holder name"></div></div><button type="button" class="secondary" id="saveBankDetails">Save bank details</button><p class="bank-api-note">Account name verification will be enabled when a secure bank verification service is connected.</p></div>
+  <div id="bankEditor"><div class="formgrid"><div class="field"><label>Bank</label><select id="profileBank"><option value="">Select bank</option><option>Access Bank</option><option>First Bank</option><option>GTBank</option><option>UBA</option><option>Zenith Bank</option><option>Fidelity Bank</option><option>Opay</option><option>Palmpay</option><option>Moniepoint</option><option>Other</option></select></div><div class="field"><label>Account number</label><input id="profileAccount" inputmode="numeric" maxlength="10" placeholder="10-digit account number"></div><div class="field"><label>Account name</label><input id="profileAccountName" placeholder="Account holder name"></div></div><button type="button" class="secondary" id="saveBankDetails">Save bank details</button></div>
  </div>
 </section>
 </main>
@@ -812,7 +812,7 @@ function renderApplications(){
  const visibleApps=appRows.filter(x=>!applicationInCountdown.has(x.id));
  const rent=visibleApps.filter(x=>x.programme==='rent_relief').sort((a,b)=>new Date(b.submitted_at)-new Date(a.submitted_at))[0];
  const biz=visibleApps.filter(x=>x.programme==='business_empowerment').sort((a,b)=>new Date(b.submitted_at)-new Date(a.submitted_at))[0];
- function show(kind,row){if(!row)return;const isRent=kind==='rent';const page=$live(isRent?'rentPage':'businessPage'),form=$live(isRent?'rentForm':'businessForm'),panel=$live(isRent?'rentSubmitted':'businessSubmitted');if(page)page.classList.add('submitted-state');if(form)form.hidden=true;if(panel)panel.hidden=false;setText(isRent?'rentSubmittedAmount':'businessSubmittedAmount',money(row.requested_amount,row.currency_code));const p=panel?.querySelector('p');if(p)p.textContent=(isRent?'Your Rent Relief request':'Your Business Empowerment request')+' of '+money(row.requested_amount,row.currency_code)+' is '+(row.status==='approved'?'approved. The amount has been added to your wallet.':'pending review. Your request is being checked.');const status=panel?.querySelector('.pending-status');if(status)status.innerHTML='<span></span> '+String(row.status||'pending').toUpperCase();upsertProgrammeActivity(row);}
+ function show(kind,row){if(!row)return;const isRent=kind==='rent';const page=$live(isRent?'rentPage':'businessPage'),form=$live(isRent?'rentForm':'businessForm'),panel=$live(isRent?'rentSubmitted':'businessSubmitted');if(page)page.classList.add('submitted-state');if(form)form.hidden=true;if(panel)panel.hidden=false;setText(isRent?'rentSubmittedAmount':'businessSubmittedAmount',money(row.requested_amount,row.currency_code));const p=panel?.querySelector('p');const approved=String(row.status).toLowerCase()==='approved';if(p)p.textContent=approved?'Your '+(isRent?'Rent Relief':'Business Empowerment')+' request of '+money(row.requested_amount,row.currency_code)+' has been approved and credited to your Impactra wallet. The amount is now included in your available balance. Thank you for choosing Impactra.':'Your '+(isRent?'Rent Relief':'Business Empowerment')+' request of '+money(row.requested_amount,row.currency_code)+' is under review. Your request has been received and is being checked.';const status=panel?.querySelector('.pending-status');if(status){status.innerHTML=approved?'<span aria-hidden="true">✓</span> REQUEST APPROVED':'<span></span> PENDING REVIEW';status.classList.toggle('approved',approved);}upsertProgrammeActivity(row);}
  if(rent)show('rent',rent);else{$live('rentForm').hidden=false;$live('rentSubmitted').hidden=true;$live('rentPage').classList.remove('submitted-state');}
  if(biz)show('business',biz);else{$live('businessForm').hidden=false;$live('businessSubmitted').hidden=true;$live('businessPage').classList.remove('submitted-state');}renderRecentActivities();
 }
@@ -838,13 +838,35 @@ async function fetchMemberData(){
  const rates=rateRes.data||[];const rate=rates.find(x=>String(x.currency_code).toUpperCase()===memberCurrency);currencyRate=Number(rate?.local_per_ngn||1);const usdRate=rates.find(x=>String(x.currency_code).toUpperCase()==='USD');usdPerNgn=usdRate?Number(usdRate.local_per_ngn):null;window.impactraCurrencyState.currencyRate=currencyRate;window.impactraCurrencyState.usdPerNgn=usdPerNgn;renderBalanceCurrency();
  renderProfile(impactraProfile,impactraUser);renderWallet();renderActivation(impactraProfile,impactraUser);renderApplications();renderWithdrawals();document.querySelectorAll('.rent-amount-display b').forEach(el=>el.textContent=symbolFor(memberCurrency));const withdrawAmountLabel=$live('withdrawAmountLabel');if(withdrawAmountLabel)withdrawAmountLabel.textContent='Amount to withdraw ('+symbolFor(memberCurrency)+')';
 }
+
+async function approveApplicationWhenDue(app){
+ if(!impactraUser||!app?.id)return;
+ const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+ const dueAt=new Date(app.submitted_at).getTime()+10000;
+ await wait(Math.max(0,dueAt-Date.now()));
+ let lastError=null;
+ for(let attempt=0;attempt<12;attempt++){
+  const {error}=await impactraSB.rpc('complete_application_approval',{p_application_id:app.id});
+  if(!error){await fetchMemberData();return;}
+  lastError=error;
+  if(error.code==='PGRST202'||/schema cache|could not find the function/i.test(error.message||'')){
+   console.error('Approval RPC is missing from PostgREST schema cache. Run the supplied Impactra approval SQL refresh.');
+   break;
+  }
+  if(/wait|period|not finished/i.test(error.message||'')){await wait(1000);continue;}
+  break;
+ }
+ console.error('Impactra automatic approval failed:',lastError);
+ toast('Your request is saved as pending. We could not complete automatic approval; please contact Impactra support.');
+}
 async function resumePendingApprovals(){
- for(const app of appRows.filter(x=>x.status==='pending')){
-  if(approvalInFlight.has(app.id))continue;approvalInFlight.add(app.id);
-  const delay=Math.max(350,new Date(app.submitted_at).getTime()+10350-Date.now());
-  setTimeout(async()=>{try{const {error}=await impactraSB.rpc('complete_application_approval',{p_application_id:app.id});if(error){if(error.code==='PGRST202'||/schema cache|could not find the function/i.test(error.message||''))throw new Error('Run NOTIFY pgrst, \'reload schema\'; in Supabase SQL Editor to refresh the function cache.');throw error;}await fetchMemberData();}catch(err){console.warn('Pending application approval:',err.message||err);}finally{approvalInFlight.delete(app.id);}},delay);
+ for(const app of appRows.filter(x=>String(x.status).toLowerCase()==='pending')){
+  if(approvalInFlight.has(app.id))continue;
+  approvalInFlight.add(app.id);
+  approveApplicationWhenDue(app).catch(err=>console.error(err)).finally(()=>approvalInFlight.delete(app.id));
  }
 }
+
 async function loadImpactraMember(){
  try{
   const {data:{session},error}=await impactraSB.auth.getSession();if(error)throw error;
@@ -874,9 +896,11 @@ async function saveImpactraBank(){
  const {error}=await impactraSB.from('profiles').update({bank_name:bank,account_number:account,account_name:name}).eq('id',impactraUser.id);if(error)throw error;await fetchMemberData();toast('Bank details saved to your Impactra account.');
 }
 function formValues(form){return [...form.querySelectorAll('input,textarea,select')].map(el=>el.value.trim());}
+
 async function submitProgramme(form,programme,amount){
  if(!impactraUser)throw new Error('Please sign in to submit an application.');
- const cap=activePlan==='tycoon'?1000000:500000;if(amount<5000||amount>cap)throw new Error((activePlan==='tycoon'?'Tycoon':'Magnate')+' plan requests must be between ₦5,000 and '+money(cap,'NGN')+'.');
+ const cap=activePlan==='tycoon'?1000000:500000;
+ if(amount<5000||amount>cap)throw new Error((activePlan==='tycoon'?'Tycoon':'Magnate')+' plan requests must be between ₦5,000 and '+money(cap,'NGN')+'.');
  const values=formValues(form);let applicationData={};
  if(programme==='rent_relief')applicationData={full_name:values[0],phone:values[1],email:values[2],residential_address:values[3],accommodation_type:values[4]};
  else applicationData={full_name:values[0],phone:values[1],email:values[2],business_category:values[3],business_description:values[4]};
@@ -884,24 +908,22 @@ async function submitProgramme(form,programme,amount){
  approvalInFlight.add(data.id);applicationInCountdown.add(data.id);appRows=[data,...appRows];
  const isRent=programme==='rent_relief',modal=$live(isRent?'rentModalBack':'businessModalBack');
  if(modal){modal.classList.add('open');modal.setAttribute('aria-hidden','false');document.body.classList.add('rent-modal-open');}
- const countdown=$live(isRent?'rentCountdown':'businessCountdown'),countView=$live(isRent?'rentCountdownView':'businessCountdownView'),pendingView=$live(isRent?'rentPendingView':'businessPendingView');if(countView)countView.hidden=false;if(pendingView)pendingView.hidden=true;
+ const countdown=$live(isRent?'rentCountdown':'businessCountdown'),countView=$live(isRent?'rentCountdownView':'businessCountdownView'),pendingView=$live(isRent?'rentPendingView':'businessPendingView');
+ if(countView)countView.hidden=false;if(pendingView)pendingView.hidden=true;
  const submit=form.querySelector('button[type=submit]');if(submit)submit.disabled=true;
  const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
  try{
-  // First 10 seconds: circular processing countdown.
   for(let remaining=10;remaining>0;remaining--){if(countdown)countdown.textContent=String(remaining);await wait(1000);}
-  // Show submitted/pending page and modal; keep form removed after this point.
-  applicationInCountdown.delete(data.id);renderApplications();
+  applicationInCountdown.delete(data.id);
   const amountNode=$live(isRent?'rentModalAmount':'businessModalAmount');if(amountNode)amountNode.textContent=money(amount,memberCurrency);
   if(countView)countView.hidden=true;if(pendingView)pendingView.hidden=false;
-  // SQL requires ten seconds since submission; retry briefly at the boundary.
-  await wait(350);
-  let rpcResult,errorRpc;for(let attempt=0;attempt<8;attempt++){const rpc=await impactraSB.rpc('complete_application_approval',{p_application_id:data.id});rpcResult=rpc.data;errorRpc=rpc.error;if(!errorRpc)break;await wait(900);}
-  if(errorRpc){if(errorRpc.code==='PGRST202'||/schema cache|could not find the function/i.test(errorRpc.message||''))throw new Error('Supabase cannot see complete_application_approval yet. Run: NOTIFY pgrst, \'reload schema\'; in the Supabase SQL Editor, then refresh this dashboard. Your request is safely saved as pending.');throw errorRpc;}
-  await fetchMemberData();
- }catch(err){console.error(err);toast(err.message||'Your request is saved and remains pending review.');await fetchMemberData();}
- finally{approvalInFlight.delete(data.id);if(submit)submit.disabled=false;}
+  renderApplications();renderRecentActivities();
+  // Start approval independently of the modal. Closing it or returning Home never cancels it.
+  approveApplicationWhenDue(data).then(()=>{renderApplications();renderRecentActivities();}).catch(err=>console.error(err)).finally(()=>approvalInFlight.delete(data.id));
+ }catch(err){applicationInCountdown.delete(data.id);approvalInFlight.delete(data.id);throw err;}
+ finally{if(submit)submit.disabled=false;}
 }
+
 function showWithdrawalSuccessToast(){const el=$live('withdrawSuccessToast');if(!el)return;el.classList.remove('show');void el.offsetWidth;el.classList.add('show');clearTimeout(showWithdrawalSuccessToast.timer);showWithdrawalSuccessToast.timer=setTimeout(()=>el.classList.remove('show'),3000);}
 function openWithdrawalReceipt(row){const member=firstValue(impactraProfile,['full_name'])||impactraUser?.user_metadata?.full_name||impactraUser?.email||'Impactra member';const date=row.created_at?new Date(row.created_at):new Date();const values={receiptAmount:money(row.amount,row.currency_code),receiptMember:member,receiptBank:row.bank_name||'—',receiptAccount:row.account_number||'—',receiptAccountName:row.account_name||member,receiptDate:date.toLocaleString(),receiptReference:row.id||'—'};Object.entries(values).forEach(([id,v])=>setText(id,v));const modal=$live('withdrawReceiptBackdrop');modal?.classList.add('open');modal?.setAttribute('aria-hidden','false');document.body.classList.add('rent-modal-open');window.impactraLastWithdrawalReceipt={...row,member_name:member};}
 function closeWithdrawalReceipt(){const modal=$live('withdrawReceiptBackdrop');modal?.classList.remove('open');modal?.setAttribute('aria-hidden','true');document.body.classList.remove('rent-modal-open');}
@@ -920,6 +942,16 @@ async function submitWithdrawal(form){
   const {createClient}=await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');impactraSB=createClient(IMPACTRA_SUPABASE_URL,IMPACTRA_SUPABASE_ANON_KEY);await loadImpactraMember();
   const bindButton=(id,fn)=>{const el=$live(id);if(el)el.onclick=async()=>{try{el.disabled=true;await fn();}catch(e){toast(e.message||'Unable to save.');}finally{el.disabled=false;}}};
   bindButton('saveProfile',saveImpactraProfile);bindButton('saveBankDetails',saveImpactraBank);
+  const dismissProgrammeModal=(kind)=>{
+   const back=$live(kind==='rent'?'rentModalBack':'businessModalBack');
+   if(back){back.classList.remove('open');back.setAttribute('aria-hidden','true');}
+   document.body.classList.remove('rent-modal-open');
+  };
+  const goHome=()=>{dismissProgrammeModal('rent');dismissProgrammeModal('business');const home=document.querySelector('.floatingnav [data-page="home"]');if(home)home.click();else{document.querySelectorAll('.pageview').forEach(x=>x.classList.toggle('active',x.id==='homePage'));window.scrollTo({top:0,behavior:'smooth'});}};
+  ['rentModalX','rentGoHome'].forEach(id=>{const el=$live(id);if(el)el.onclick=goHome;});
+  ['businessModalX','businessGoHome'].forEach(id=>{const el=$live(id);if(el)el.onclick=goHome;});
+  ['rentModalBack','businessModalBack'].forEach(id=>{const el=$live(id);if(el)el.addEventListener('click',e=>{if(e.target===el)goHome();});});
+
   $live('withdrawReceiptClose').onclick=closeWithdrawalReceipt;$live('downloadWithdrawalReceipt').onclick=downloadWithdrawalReceipt;$live('withdrawReceiptBackdrop').addEventListener('click',e=>{if(e.target.id==='withdrawReceiptBackdrop')closeWithdrawalReceipt();});
   const rentForm=$live('rentForm');if(rentForm)rentForm.onsubmit=async e=>{e.preventDefault();if(!rentForm.reportValidity())return;const amount=Number($live('rentAmount').value||0);try{await submitProgramme(rentForm,'rent_relief',amount);}catch(err){toast(err.message||'Unable to submit rent relief request.');}};
   const businessForm=$live('businessForm');if(businessForm)businessForm.onsubmit=async e=>{e.preventDefault();if(!businessForm.reportValidity())return;const amount=Number($live('businessAmount').value||0);try{await submitProgramme(businessForm,'business_empowerment',amount);}catch(err){toast(err.message||'Unable to submit business application.');}};
