@@ -110,7 +110,6 @@
   overflow:hidden!important;
   overscroll-behavior:contain!important;
   touch-action:none!important;
-  margin-top:50px!important;
 }
 #impactraNoticeOverlay[hidden]{display:none!important}
 body.impactra-notice-active{
@@ -136,7 +135,6 @@ body.impactra-notice-active > :not(#impactraNoticeOverlay){
   border:1px solid rgba(255,255,255,.95);border-radius:18px;
   padding:20px;box-shadow:0 24px 70px rgba(0,12,28,.34);
   animation:impactraNoticeIn .22s ease-out both;
-  margin-top:50px;
 }
 @keyframes impactraNoticeIn{
   from{opacity:0;transform:translateY(8px) scale(.985)}
@@ -157,7 +155,7 @@ body.impactra-notice-active > :not(#impactraNoticeOverlay){
 #impactraNoticeAccept:focus-visible{outline:3px solid #e7ae42;outline-offset:3px}
 @media(max-width:480px){
   #impactraNoticeOverlay{padding:16px}
-  .impactra-notice-card{width:min(100%,370px);padding:18px;border-radius:16px}
+  .impactra-notice-card{width:min(100%,370px);padding:18px;border-radius:16px;top:18vh}
   .impactra-notice-card h2{font-size:21px}
 }
 </style></head>
