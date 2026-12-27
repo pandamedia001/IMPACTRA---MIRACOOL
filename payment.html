@@ -94,24 +94,29 @@
 \n
 /* Impactra notice: fixed viewport overlay, centered card, and explicitly blurred page */
 #impactraNoticeOverlay{
-  position:fixed!important;inset:0!important;z-index:2147483647!important;
-  display:flex;align-items:center;justify-content:center;
-  padding:18px;box-sizing:border-box;
-  background:rgba(5,20,36,.28);
-  isolation:isolate;
+  position:fixed!important;
+  inset:0!important;
+  z-index:2147483647!important;
+  display:grid!important;
+  place-items:center!important;
+  padding:18px!important;
+  box-sizing:border-box!important;
+  background:rgba(5,20,36,.34)!important;
+  -webkit-backdrop-filter:blur(9px)!important;
+  backdrop-filter:blur(9px)!important;
+  isolation:isolate!important;
 }
 #impactraNoticeOverlay[hidden]{display:none!important}
 body.impactra-notice-active{overflow:hidden!important}
 body.impactra-notice-active > :not(#impactraNoticeOverlay){
-  filter:blur(7px)!important;
   pointer-events:none!important;
   user-select:none!important;
 }
 .impactra-notice-card{
-  position:relative;z-index:1;
+  position:relative!important;z-index:1;
   width:min(100%,390px);max-height:calc(100dvh - 36px);
   overflow:auto;box-sizing:border-box;
-  margin:auto;background:#fff;
+  margin:0!important;background:#fff;
   border:1px solid rgba(255,255,255,.95);border-radius:18px;
   padding:20px;box-shadow:0 24px 70px rgba(0,12,28,.34);
   animation:impactraNoticeIn .22s ease-out both;
