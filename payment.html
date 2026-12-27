@@ -91,8 +91,90 @@
 @keyframes impactraMinuteHand {
   to { transform: rotate(360deg); }
 }
-\n</style></head>
-<body><main class="shell">
+\n
+/* Impactra notice: fixed viewport overlay, centered card, and explicitly blurred page */
+#impactraNoticeOverlay{
+  position:fixed!important;inset:0!important;z-index:2147483647!important;
+  display:flex;align-items:center;justify-content:center;
+  padding:18px;box-sizing:border-box;
+  background:rgba(5,20,36,.28);
+  isolation:isolate;
+}
+#impactraNoticeOverlay[hidden]{display:none!important}
+body.impactra-notice-active{overflow:hidden!important}
+body.impactra-notice-active > :not(#impactraNoticeOverlay){
+  filter:blur(7px)!important;
+  pointer-events:none!important;
+  user-select:none!important;
+}
+.impactra-notice-card{
+  position:relative;z-index:1;
+  width:min(100%,390px);max-height:calc(100dvh - 36px);
+  overflow:auto;box-sizing:border-box;
+  margin:auto;background:#fff;
+  border:1px solid rgba(255,255,255,.95);border-radius:18px;
+  padding:20px;box-shadow:0 24px 70px rgba(0,12,28,.34);
+  animation:impactraNoticeIn .22s ease-out both;
+}
+@keyframes impactraNoticeIn{
+  from{opacity:0;transform:translateY(8px) scale(.985)}
+  to{opacity:1;transform:translateY(0) scale(1)}
+}
+.impactra-notice-kicker{display:flex;align-items:center;gap:8px;color:#a62f28;font-size:11px;font-weight:900;letter-spacing:.9px;text-transform:uppercase}
+.impactra-notice-kicker svg{width:18px;height:18px;flex:none}
+.impactra-notice-card h2{margin:10px 0 7px;color:#092f53;font:800 22px/1.18 Manrope,sans-serif;letter-spacing:-.4px}
+.impactra-notice-lead{margin:0 0 12px;color:#52677b;font-size:13px;line-height:1.45}
+.impactra-opay-alert{display:flex;gap:10px;align-items:flex-start;margin:0 0 10px;padding:12px;border:1px solid #f0c7c3;border-radius:12px;background:#fff4f2}
+.impactra-opay-alert svg{width:20px;height:20px;flex:none;color:#bd3f36;margin-top:1px}
+.impactra-opay-alert strong{display:block;margin:0 0 3px;color:#a62f28;font-size:14px;font-weight:900}
+.impactra-opay-alert p{margin:0;color:#684845;font-size:12px;line-height:1.45}
+.impactra-supported{padding:11px 12px;border:1px solid #dce8f1;border-radius:12px;background:#f5f9fc}
+.impactra-supported h3{margin:0 0 5px;color:#123d60;font-size:12px;font-weight:900}
+.impactra-supported p{margin:0;color:#405b72;font-size:12px;line-height:1.5}
+#impactraNoticeAccept{display:block;width:100%;min-height:46px;margin-top:14px;border:0;border-radius:11px;background:linear-gradient(110deg,#082f55,#0d5687);color:#fff;font:800 14px Manrope,sans-serif;box-shadow:0 8px 18px rgba(8,47,85,.2);cursor:pointer}
+#impactraNoticeAccept:focus-visible{outline:3px solid #e7ae42;outline-offset:3px}
+@media(max-width:480px){
+  #impactraNoticeOverlay{padding:16px}
+  .impactra-notice-card{width:min(100%,370px);padding:18px;border-radius:16px}
+  .impactra-notice-card h2{font-size:21px}
+}
+</style></head>
+<body>
+<!-- PAYMENT NOTICE SWITCH: set SHOW_IMPACTRA_PAYMENT_NOTICE to false in the script below to disable this notice. -->
+<div id="impactraNoticeOverlay" role="dialog" aria-modal="true" aria-labelledby="impactraNoticeTitle" aria-describedby="impactraNoticeDescription">
+  <section class="impactra-notice-card">
+    <div class="impactra-notice-kicker">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 21 19H3L12 3Z"/><path d="M12 9v4m0 3h.01"/></svg>
+      Important payment notice
+    </div>
+    <h2 id="impactraNoticeTitle">Do not pay with OPay</h2>
+    <p class="impactra-notice-lead" id="impactraNoticeDescription">OPay Microfinance Bank is currently under maintenance and is not supported by Impactra.</p>
+    <div class="impactra-opay-alert">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m9 9 6 6m0-6-6 6"/></svg>
+      <div><strong>OPay is not accepted</strong><p>Do not use OPay for account activation payments or withdrawals.</p></div>
+    </div>
+    <div class="impactra-supported">
+      <h3>Use these supported channels</h3>
+      <p>UBA, First Bank, Access, PalmPay, Moniepoint, POS, Zenith, GTBank, Kuda and other supported banks.</p>
+    </div>
+    <button type="button" id="impactraNoticeAccept">I Understand</button>
+  </section>
+</div>
+<script>
+  /* Change true to false to stop showing the notice. Change it back to true to enable it again. */
+  const SHOW_IMPACTRA_PAYMENT_NOTICE = true;
+  (function(){
+    const notice = document.getElementById('impactraNoticeOverlay');
+    const accept = document.getElementById('impactraNoticeAccept');
+    if (!SHOW_IMPACTRA_PAYMENT_NOTICE) { notice.hidden = true; return; }
+    document.body.classList.add('impactra-notice-active');
+    accept.addEventListener('click', function(){
+      notice.hidden = true;
+      document.body.classList.remove('impactra-notice-active');
+    });
+  })();
+</script>
+<main class="shell">
 <header class="top"><div class="logo-holder"><img src="logo.png" alt="Impactra logo"></div><button class="back" onclick="location.href='dashboard.html'">← Back to dashboard</button></header>
 <section class="hero"><div class="eyebrow">MEMBERSHIP ACTIVATION</div><h1>Complete your payment</h1><p>Your membership activation is one step away. Review your registered plan and the payment details configured for your country.</p><div class="secure">♢ Secure member payment instructions</div></section>
 <div id="loading" class="panel loading-panel" role="status" aria-label="Loading payment details"><span class="loading-spinner" aria-hidden="true"></span></div>
