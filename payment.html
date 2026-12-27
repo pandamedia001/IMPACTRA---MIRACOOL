@@ -95,28 +95,43 @@
 /* Impactra notice: fixed viewport overlay, centered card, and explicitly blurred page */
 #impactraNoticeOverlay{
   position:fixed!important;
-  inset:0!important;
+  top:0!important;right:0!important;bottom:0!important;left:0!important;
+  width:100vw!important;height:100vh!important;height:100dvh!important;
   z-index:2147483647!important;
-  display:grid!important;
-  place-items:center!important;
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
   padding:18px!important;
   box-sizing:border-box!important;
-  background:rgba(5,20,36,.34)!important;
-  -webkit-backdrop-filter:blur(9px)!important;
-  backdrop-filter:blur(9px)!important;
+  background:rgba(8,20,34,.24)!important;
+  -webkit-backdrop-filter:blur(10px)!important;
+  backdrop-filter:blur(10px)!important;
   isolation:isolate!important;
+  overflow:hidden!important;
+  overscroll-behavior:contain!important;
+  touch-action:none!important;
 }
 #impactraNoticeOverlay[hidden]{display:none!important}
-body.impactra-notice-active{overflow:hidden!important}
+body.impactra-notice-active{
+  overflow:hidden!important;
+  overscroll-behavior:none!important;
+  touch-action:none!important;
+}
 body.impactra-notice-active > :not(#impactraNoticeOverlay){
+  filter:blur(9px)!important;
   pointer-events:none!important;
   user-select:none!important;
 }
+#impactraNoticeOverlay .impactra-notice-card{
+  filter:none!important;
+  touch-action:auto!important;
+}
 .impactra-notice-card{
   position:relative!important;z-index:1;
+  flex:0 1 390px;
   width:min(100%,390px);max-height:calc(100dvh - 36px);
   overflow:auto;box-sizing:border-box;
-  margin:0!important;background:#fff;
+  margin:auto!important;background:#fff;
   border:1px solid rgba(255,255,255,.95);border-radius:18px;
   padding:20px;box-shadow:0 24px 70px rgba(0,12,28,.34);
   animation:impactraNoticeIn .22s ease-out both;
@@ -172,6 +187,9 @@ body.impactra-notice-active > :not(#impactraNoticeOverlay){
     const notice = document.getElementById('impactraNoticeOverlay');
     const accept = document.getElementById('impactraNoticeAccept');
     if (!SHOW_IMPACTRA_PAYMENT_NOTICE) { notice.hidden = true; return; }
+
+    /* The overlay itself fills the visible page viewport; flexbox centres
+       the notice both vertically and horizontally within that full area. */
     document.body.classList.add('impactra-notice-active');
     accept.addEventListener('click', function(){
       notice.hidden = true;
