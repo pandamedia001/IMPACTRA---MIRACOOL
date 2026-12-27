@@ -72,7 +72,16 @@
 .receipt-app-icon span{font-size:27px}
 #previewArea{text-align:center;display:flex;align-items:center;justify-content:center;min-height:0}
 #previewArea .preview{width:auto;max-width:100%;max-height:340px;object-fit:contain;object-position:center;margin:0 auto}
-</style></head>
+
+/* Pending activation clock: rotate the hands continuously */
+.pending-clock-icon .clock-hand-hour {
+  transform-origin: 24px 24px;
+  animation: impactraPendingClock 2.4s linear infinite;
+}
+@keyframes impactraPendingClock {
+  to { transform: rotate(360deg); }
+}
+\n</style></head>
 <body><main class="shell">
 <header class="top"><div class="logo-holder"><img src="logo.png" alt="Impactra logo"></div><button class="back" onclick="location.href='dashboard.html'">← Back to dashboard</button></header>
 <section class="hero"><div class="eyebrow">MEMBERSHIP ACTIVATION</div><h1>Complete your payment</h1><p>Your membership activation is one step away. Review your registered plan and the payment details configured for your country.</p><div class="secure">♢ Secure member payment instructions</div></section>
@@ -85,8 +94,8 @@
 <section class="panel transfer-summary"><div class="section-head"><h2>Transfer summary</h2><span class="tag">BEFORE YOU PAY</span></div><div class="transfer-summary-row"><span>Package selected</span><strong id="transferPlanName">—</strong></div><div class="transfer-summary-total"><span>Total amount to transfer</span><strong id="transferAmount">—</strong></div><button class="primary" id="openPayment" style="margin-top:18px">I've made payment — continue →</button></section>
 </div><div class="fineprint">Impactra will never ask you to share your password, PIN or one-time verification code. Payment is pending until it has been reviewed and confirmed.</div>
 </main>
-<div class="modalback" id="receiptModal"><div class="modal"><div class="upload-app-icon receipt-app-icon"><span><svg viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z"/><path d="m9 12 2 2 4-4"/></svg></span></div><div class="modal-kicker">PAYMENT VERIFICATION</div><h2>Upload your payment receipt</h2><p>Select a screenshot or image of your transfer receipt. The file stays on this device and is not uploaded to Impactra storage.</p><label class="filebox" id="filebox"><b>＋ Choose receipt from device</b><span>JPG, PNG or WEBP · Maximum 8 MB</span><input type="file" id="receiptFile" accept="image/png,image/jpeg,image/webp"></label><div id="previewArea" class="hidden"></div><button type="button" id="deleteReceipt" class="delete-receipt hidden">✕ Delete selected receipt</button><div class="modalactions"><button class="secondary" id="cancelReceipt">Cancel</button><button class="primary" id="confirmTelegram" disabled>Confirm via Telegram →</button></div></div></div>
-<div class="modalback" id="redirectModal"><div class="modal redirect"><div class="upload-app-icon"><span>✓</span></div><div class="modal-kicker">ACTIVATION PENDING</div><div class="spinner"></div><h2>Payment confirmation pending</h2><p>Your payment details are ready. Telegram will open shortly. Please attach the receipt again in Telegram and send the message to support.</p><div class="progress"><i></i></div><small style="color:#8290a0">Connecting to Impactra support</small></div></div>
+<div class="modalback" id="receiptModal"><div class="modal"><div class="upload-app-icon receipt-app-icon"><span><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5"/><path d="M5 14v4.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V14"/></svg></span></div><div class="modal-kicker">PAYMENT VERIFICATION</div><h2>Upload your payment receipt</h2><p>Select a screenshot or image of your transfer receipt. The file stays on this device and is not uploaded to Impactra storage.</p><label class="filebox" id="filebox"><b>＋ Choose receipt from device</b><span>JPG, PNG or WEBP · Maximum 8 MB</span><input type="file" id="receiptFile" accept="image/png,image/jpeg,image/webp"></label><div id="previewArea" class="hidden"></div><button type="button" id="deleteReceipt" class="delete-receipt hidden">✕ Delete selected receipt</button><div class="modalactions"><button class="secondary" id="cancelReceipt">Cancel</button><button class="primary" id="confirmTelegram" disabled>Confirm via Telegram →</button></div></div></div>
+<div class="modalback" id="redirectModal"><div class="modal redirect"><div class="upload-app-icon pending-clock-icon"><span><svg viewBox="0 0 48 48" width="29" height="29" fill="none" aria-hidden="true"><circle cx="24" cy="24" r="17" stroke="currentColor" stroke-width="2.8"/><path class="clock-hand-hour" d="M24 13v11l7 4" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M24 5v3M43 24h-3M24 43v-3M5 24h3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span></div><div class="modal-kicker">ACTIVATION PENDING</div><div class="spinner"></div><h2>Payment confirmation pending</h2><p>Your payment details are ready. Telegram will open shortly. Please attach the receipt again in Telegram and send the message to support.</p><div class="progress"><i></i></div><small style="color:#8290a0">Connecting to Impactra support</small></div></div>
 <script type="module">
 const SUPABASE_URL='https://dfmjetawhoyawthqddlb.supabase.co';
 const SUPABASE_KEY='sb_publishable_up9ef3gae_T6forAPX1FPA_OeTMy6ZE';
